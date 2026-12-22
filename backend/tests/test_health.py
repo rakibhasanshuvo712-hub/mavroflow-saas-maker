@@ -39,6 +39,17 @@ def test_uuid7_format_and_ordering() -> None:
     assert first != second
 
 
+def test_database_url_normalization_for_psycopg3() -> None:
+    from app.core.config import Settings
+
+    s1 = Settings(database_url="postgres://user:pass@host:5432/db")
+    s2 = Settings(database_url="postgresql://user:pass@host:5432/db")
+    s3 = Settings(database_url="postgresql+psycopg://user:pass@host:5432/db")
+    assert s1.database_url == "postgresql+psycopg://user:pass@host:5432/db"
+    assert s2.database_url == "postgresql+psycopg://user:pass@host:5432/db"
+    assert s3.database_url == "postgresql+psycopg://user:pass@host:5432/db"
+
+
 def test_alembic_upgrade_and_downgrade_roundtrip(tmp_path: Path, monkeypatch) -> None:  # type: ignore[no-untyped-def]
     db_file = tmp_path / "alembic_roundtrip.db"
     monkeypatch.setenv("DATABASE_URL", f"sqlite:///{db_file.as_posix()}")

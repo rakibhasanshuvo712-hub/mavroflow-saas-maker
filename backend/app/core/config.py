@@ -37,6 +37,16 @@ class Settings(BaseSettings):
 
     auto_create_tables: bool = False
 
+    @field_validator("database_url")
+    @classmethod
+    def normalize_database_url(cls, value: str) -> str:
+        url = value.strip()
+        if url.startswith("postgres://"):
+            return "postgresql+psycopg://" + url[len("postgres://") :]
+        if url.startswith("postgresql://"):
+            return "postgresql+psycopg://" + url[len("postgresql://") :]
+        return url
+
     @field_validator("secret_key")
     @classmethod
     def validate_secret_key_length(cls, value: str) -> str:
