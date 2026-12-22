@@ -2,12 +2,14 @@
 
 from __future__ import annotations
 
+import os
 import uuid
 from collections.abc import Generator
 from typing import Any
 
 from sqlalchemy import Engine, create_engine, event, text
 from sqlalchemy.orm import Session, sessionmaker
+from sqlalchemy.pool import NullPool
 
 from app.core.config import get_settings
 
@@ -26,6 +28,8 @@ def build_engine(database_url: str) -> Engine:
     kwargs: dict[str, Any] = {"future": True}
     if is_sqlite:
         kwargs["connect_args"] = {"check_same_thread": False}
+    elif os.getenv("VERCEL") == "1" or "-pooler." in database_url:
+        kwargs["poolclass"] = NullPool
     else:
         kwargs["pool_pre_ping"] = True
         kwargs["pool_size"] = 10
