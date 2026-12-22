@@ -1,0 +1,86 @@
+import * as React from "react";
+import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { describe, expect, it, vi } from "vitest";
+import { Button } from "@/components/ui/button";
+import { Alert, Badge } from "@/components/ui/feedback";
+import { StepProgress } from "@/components/ui/patterns";
+import { ThemeProvider } from "@/components/providers/theme-provider";
+import { ThemeToggle } from "@/components/layout/theme-toggle";
+import { formatRelativeDate } from "@/lib/utils";
+
+describe("MavroFlow Design System components", () => {
+  it("disables button and shows spinner when loading", async () => {
+    const onClick = vi.fn();
+    render(
+      <Button loading onClick={onClick}>
+        Save workspace
+      </Button>
+    );
+    const btn = screen.getByRole("button", { name: /save workspace/i });
+    expect(btn).toBeDisabled();
+    await userEvent.click(btn);
+    expect(onClick).not.toHaveBeenCalled();
+  });
+
+  it("renders accessible alert roles for danger vs info", () => {
+    render(
+      <>
+        <Alert variant="danger" title="Problem">
+          Something went wrong.
+        </Alert>
+        <Alert variant="info" title="Tip">
+          No coding needed.
+        </Alert>
+        <Badge variant="accent">Phase 1</Badge>
+      </>
+    );
+    expect(screen.getByRole("alert")).toHaveTextContent("Something went wrong.");
+    expect(screen.getByRole("status")).toHaveTextContent("No coding needed.");
+    expect(screen.getByText("Phase 1")).toBeInTheDocument();
+  });
+
+  it("marks active step with aria-current", () => {
+    render(
+      <StepProgress
+        steps={[{ label: "Goal" }, { label: "Channels" }, { label: "Test" }]}
+        currentStep={2}
+      />
+    );
+    const active = screen.getByText("Channels").closest("li");
+    expect(active).toHaveAttribute("aria-current", "step");
+  });
+
+  it("toggles theme preference and updates documentElement class", async () => {
+    Object.defineProperty(window, "matchMedia", {
+      writable: true,
+      value: vi.fn().mockImplementation(() => ({
+        matches: false,
+        media: "(prefers-color-scheme: dark)",
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+      })),
+    });
+
+    render(
+      <ThemeProvider>
+        <ThemeToggle />
+      </ThemeProvider>
+    );
+
+    const darkBtn = screen.getByRole("button", { name: /dark/i });
+    await userEvent.click(darkBtn);
+    expect(document.documentElement.classList.contains("dark")).toBe(true);
+    expect(window.localStorage.getItem("mavroflow-theme")).toBe("dark");
+
+    const lightBtn = screen.getByRole("button", { name: /light/i });
+    await userEvent.click(lightBtn);
+    expect(document.documentElement.classList.contains("dark")).toBe(false);
+  });
+
+  it("formats recent timestamps in plain language", () => {
+    expect(formatRelativeDate(new Date().toISOString())).toBe("Just now");
+    const fiveMinsAgo = new Date(Date.now() - 5 * 60 * 1000).toISOString();
+    expect(formatRelativeDate(fiveMinsAgo)).toBe("5 mins ago");
+  });
+});

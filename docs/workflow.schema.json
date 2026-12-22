@@ -1,0 +1,242 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mavroflow.app/schemas/workflow/1.0.0",
+  "title": "MavroFlow Workflow Definition",
+  "description": "Internal machine-readable schema powering MavroFlow Guided Builder, Describe Mode, Visual Builder, Validator, and Execution Engine.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "id",
+    "name",
+    "mode",
+    "version",
+    "channels",
+    "entry_node_id",
+    "guards",
+    "nodes",
+    "edges"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 140
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 1000
+    },
+    "mode": {
+      "type": "string",
+      "enum": ["rule", "local_ai", "custom_ai"]
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "channels": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "enum": ["website", "messenger", "instagram", "whatsapp", "email"]
+      }
+    },
+    "entry_node_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "personality": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["tone", "language", "response_length"],
+      "properties": {
+        "tone": {
+          "type": "string",
+          "enum": ["friendly", "professional", "helpful", "casual"]
+        },
+        "language": {
+          "type": "string",
+          "enum": ["en", "bn", "both"]
+        },
+        "response_length": {
+          "type": "string",
+          "enum": ["short", "balanced", "detailed"]
+        },
+        "instructions": {
+          "type": "string",
+          "maxLength": 2000
+        }
+      }
+    },
+    "guards": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "max_steps",
+        "max_duration_seconds",
+        "duplicate_window_seconds",
+        "on_error_node_id"
+      ],
+      "properties": {
+        "max_steps": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "max_duration_seconds": {
+          "type": "integer",
+          "minimum": 5,
+          "maximum": 300
+        },
+        "duplicate_window_seconds": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 3600
+        },
+        "on_error_node_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "nodes": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/node"
+      }
+    },
+    "edges": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/edge"
+      }
+    }
+  },
+  "$defs": {
+    "node": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "type", "label", "config"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "trigger.incoming_message",
+            "trigger.new_email",
+            "trigger.website_chat_message",
+            "trigger.keyword_detected",
+            "trigger.new_lead",
+            "trigger.scheduled_event",
+            "trigger.customer_action",
+            "condition.contains_keyword",
+            "condition.customer_intent",
+            "condition.business_hours",
+            "condition.customer_type",
+            "condition.order_status",
+            "condition.conversation_state",
+            "action.send_reply",
+            "action.search_knowledge",
+            "action.collect_info",
+            "action.create_order",
+            "action.notify_owner",
+            "action.assign_human",
+            "action.update_customer",
+            "action.wait",
+            "ai.generate_reply",
+            "approval.human_confirm",
+            "integration.channel_action"
+          ]
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "config": {
+          "type": "object"
+        },
+        "fallback_node_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "retry": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "max_retries": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 5
+            },
+            "backoff_seconds": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 60
+            }
+          }
+        },
+        "timeout_seconds": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 120
+        },
+        "position": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "x": { "type": "number" },
+            "y": { "type": "number" }
+          }
+        }
+      }
+    },
+    "edge": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "source", "target"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source": {
+          "type": "string",
+          "minLength": 1
+        },
+        "target": {
+          "type": "string",
+          "minLength": 1
+        },
+        "branch": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "label": {
+          "type": "string",
+          "maxLength": 120
+        }
+      }
+    }
+  }
+}
