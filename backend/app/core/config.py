@@ -21,7 +21,7 @@ class Settings(BaseSettings):
     app_name: str = "MavroFlow API"
     app_version: str = "0.1.0"
     api_prefix: str = "/api/v1"
-    current_phase: int = 1
+    current_phase: int = 2
 
     database_url: str = "sqlite:///./mavroflow_dev.db"
     secret_key: str = "dev-only-change-me-mavroflow-secret-key-at-least-32-chars"

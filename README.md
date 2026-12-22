@@ -6,14 +6,13 @@ MavroFlow is a **web-based, multi-tenant, no-code AI automation and AI agent bui
 
 > *"Tell us what you want to automate. We will guide you through building it."*
 
-## Current Status: Phase 1 Complete / Foundation
+## Current Status: Phase 2 Complete
 
-This repository strictly implements **Phase 1**:
-- Architecture & product documentation (`docs/`)
-- Multi-tenant FastAPI backend (`backend/`) with Argon2id auth, rotating refresh sessions, business workspaces, role-aware memberships, audit logs, and PostgreSQL-primary Alembic migrations (with RLS policies)
-- Friendly Next.js + TypeScript + Tailwind CSS + Framer Motion frontend (`frontend/`) with Light & Dark themes, Bangla-ready font stack, auth pages, workspace management, account settings, real activity feed, and a live `/design-system` component showcase
+This repository implements **Phase 1 & Phase 2**:
+- **Phase 1:** Architecture & product docs (`docs/`), FastAPI backend (`backend/`) with Argon2id auth, rotating refresh sessions, multi-tenant business workspaces, RBAC, audit logs, PostgreSQL-primary Alembic migrations (with RLS), Next.js 15 + Tailwind v4 + Framer Motion design system, Light/Dark/System themes, and `/design-system`.
+- **Phase 2:** Beginner first-run onboarding checklist (dismissible & resettable), **12 automation templates** (`/templates`), Workspace Automations manager (`/automations`), **Mode B *Describe What You Want*** (`/automations/describe`, honest English/Bangla rule & template matcher), and **Mode A *Guided Builder Wizard*** (`/automations/new`, `/automations/[id]/builder`) with auto-save draft, Undo/Redo, Back/Continue, plain-language summary review, and `workflow.schema.json` draft generation.
 
-Later phases (Guided Builder Wizard, Templates, Workflow Execution Engine, Test Simulator, Website Widget, Local AI/RAG, Integrations, Analytics/Admin, Production Hardening) are documented in [docs/ROADMAP.md](./docs/ROADMAP.md) and will be implemented sequentially.
+Later phases (Execution Engine, Test Simulator, Website Widget, Local AI/RAG, Integrations, Analytics/Admin, Production Hardening) are documented in [docs/ROADMAP.md](./docs/ROADMAP.md).
 
 ## Documentation
 

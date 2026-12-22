@@ -4,9 +4,11 @@ import * as React from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
+  Bot,
   Building2,
   ChevronDown,
   Home,
+  LayoutTemplate,
   LogOut,
   Menu,
   Palette,
@@ -24,6 +26,8 @@ import { ThemeToggle } from "./theme-toggle";
 
 const NAV_ITEMS = [
   { href: "/dashboard", label: "Home", icon: Home },
+  { href: "/automations", label: "Automations", icon: Bot },
+  { href: "/templates", label: "Templates", icon: LayoutTemplate },
   { href: "/workspaces", label: "Workspaces", icon: Building2 },
   { href: "/settings", label: "Settings", icon: Settings },
   { href: "/design-system", label: "Design System", icon: Palette },
@@ -91,7 +95,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-screen bg-background text-foreground flex flex-col lg:flex-row">
       {/* Desktop Sidebar */}
-      <aside className="hidden lg:flex lg:w-68 lg:shrink-0 lg:flex-col lg:border-r lg:border-border lg:bg-surface">
+      <aside className="hidden lg:sticky lg:top-0 lg:h-screen lg:flex lg:w-68 lg:shrink-0 lg:flex-col lg:border-r lg:border-border lg:bg-surface">
         <div className="flex h-18 items-center justify-between px-5 border-b border-border">
           <Link href="/dashboard" className="focus-visible:outline-none">
             <BrandLogo />
@@ -175,7 +179,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
         </div>
 
-        <nav className="flex-1 px-3 py-5 space-y-1" aria-label="Main navigation">
+        <nav className="flex-1 overflow-y-auto px-3 py-5 space-y-1" aria-label="Main navigation">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
@@ -199,7 +203,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
         <div className="border-t border-border p-4 space-y-3">
           <div className="flex items-center justify-between gap-2">
-            <Badge variant="accent">Phase 1 Foundation</Badge>
+            <Badge variant="accent">Phase 2 Active</Badge>
             <ThemeToggle compact />
           </div>
           <div className="flex items-center justify-between gap-2 rounded-xl bg-surface-muted/70 px-3 py-2.5">

@@ -5,20 +5,26 @@ import Link from "next/link";
 import { motion } from "framer-motion";
 import {
   Activity,
+  ArrowRight,
+  Bot,
   Building2,
   CheckCircle2,
+  Circle,
   Globe,
+  LayoutTemplate,
+  MessageSquareText,
   Plus,
   Server,
   ShieldCheck,
   Sparkles,
   Users,
+  X,
 } from "lucide-react";
 import { AppShell } from "@/components/layout/app-shell";
 import { useAuth } from "@/components/providers/auth-provider";
 import { WorkspaceFormDialog } from "@/components/workspace/workspace-form-dialog";
 import { api } from "@/lib/api-client";
-import type { AuditLogItem, HealthReadyResponse } from "@/lib/types";
+import type { AuditLogItem, Automation, HealthReadyResponse } from "@/lib/types";
 import { formatRelativeDate, LANGUAGE_LABELS, ROLE_LABELS } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -33,12 +39,21 @@ const PHASE_STEPS = [
 ];
 
 export default function DashboardPage() {
-  const { user, activeWorkspace, workspaces, refreshWorkspaces, setActiveWorkspaceId } = useAuth();
+  const {
+    user,
+    activeWorkspace,
+    workspaces,
+    refreshWorkspaces,
+    setActiveWorkspaceId,
+    updateOnboarding,
+  } = useAuth();
   const [createOpen, setCreateOpen] = React.useState(false);
   const [health, setHealth] = React.useState<HealthReadyResponse | null>(null);
   const [healthError, setHealthError] = React.useState(false);
   const [activity, setActivity] = React.useState<AuditLogItem[]>([]);
+  const [automations, setAutomations] = React.useState<Automation[]>([]);
   const [activityLoading, setActivityLoading] = React.useState(false);
+  const [onboardingBusy, setOnboardingBusy] = React.useState(false);
 
   React.useEffect(() => {
     let active = true;
@@ -61,17 +76,19 @@ export default function DashboardPage() {
   React.useEffect(() => {
     if (!activeWorkspace) {
       setActivity([]);
+      setAutomations([]);
       return;
     }
     let active = true;
     setActivityLoading(true);
-    api
-      .getWorkspaceActivity(activeWorkspace.id, 8, 0)
-      .then((res) => {
-        if (active) setActivity(res.items);
-      })
-      .catch(() => {
-        if (active) setActivity([]);
+    Promise.all([
+      api.getWorkspaceActivity(activeWorkspace.id, 8, 0).catch(() => null),
+      api.listAutomations(activeWorkspace.id).catch(() => null),
+    ])
+      .then(([actRes, autoRes]) => {
+        if (!active) return;
+        setActivity(actRes?.items ?? []);
+        setAutomations(autoRes ?? []);
       })
       .finally(() => {
         if (active) setActivityLoading(false);
@@ -80,6 +97,21 @@ export default function DashboardPage() {
       active = false;
     };
   }, [activeWorkspace]);
+
+  const showOnboarding =
+    Boolean(user) && !user?.onboarding_completed_at && !user?.onboarding_dismissed_at;
+  const hasWorkspace = workspaces.length > 0;
+  const hasAutomation = automations.length > 0;
+  const readyCount = automations.filter((a) => a.status === "ready_for_testing").length;
+
+  const handleOnboarding = async (action: "complete" | "dismiss") => {
+    setOnboardingBusy(true);
+    try {
+      await updateOnboarding(action);
+    } finally {
+      setOnboardingBusy(false);
+    }
+  };
 
   return (
     <AppShell>
@@ -92,30 +124,138 @@ export default function DashboardPage() {
         {/* Welcome Header */}
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div className="space-y-1">
-            <Badge variant="accent">Phase 1 Active</Badge>
+            <Badge variant="accent">Phase 2 Active</Badge>
             <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
               Welcome, {user?.full_name.split(" ")[0]}
             </h1>
             <p className="text-sm sm:text-base text-muted-foreground">
-              Manage your private business workspaces and account preferences here.
+              Tell us what you want to automate. We will guide you through building it.
             </p>
           </div>
-          <Button onClick={() => setCreateOpen(true)}>
-            <Plus className="h-4 w-4" aria-hidden="true" />
-            New workspace
-          </Button>
+          <div className="flex flex-wrap gap-2.5">
+            <Link href="/automations/describe">
+              <Button variant="outline">
+                <MessageSquareText className="h-4 w-4" aria-hidden="true" />
+                Describe what you want
+              </Button>
+            </Link>
+            <Link href="/automations/new">
+              <Button>
+                <Sparkles className="h-4 w-4" aria-hidden="true" />
+                Guided Builder
+              </Button>
+            </Link>
+          </div>
         </div>
+
+        {/* First-Run Onboarding Checklist */}
+        {showOnboarding ? (
+          <Card className="border-primary/30 bg-primary/4">
+            <CardHeader className="pb-3">
+              <div className="flex items-start justify-between gap-3">
+                <div className="space-y-1">
+                  <CardTitle className="text-lg">Quick start guide (3 easy steps)</CardTitle>
+                  <CardDescription>
+                    New to automation? Follow these three simple steps—no coding required.
+                  </CardDescription>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => handleOnboarding("dismiss")}
+                  disabled={onboardingBusy}
+                  aria-label="Dismiss quick start guide"
+                  className="rounded-lg p-1.5 text-muted-foreground hover:bg-surface hover:text-foreground transition-colors cursor-pointer"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              <div className="grid gap-3 md:grid-cols-3">
+                <div className="rounded-xl border border-border bg-surface p-4 space-y-2">
+                  <div className="flex items-center gap-2 text-sm font-semibold">
+                    {hasWorkspace ? (
+                      <CheckCircle2 className="h-4.5 w-4.5 text-success shrink-0" />
+                    ) : (
+                      <Circle className="h-4.5 w-4.5 text-primary shrink-0" />
+                    )}
+                    <span>1. Create a workspace</span>
+                  </div>
+                  <p className="text-xs text-muted-foreground leading-relaxed">
+                    Keeps your business details, FAQs, and drafts completely private.
+                  </p>
+                  {!hasWorkspace ? (
+                    <Button size="sm" onClick={() => setCreateOpen(true)}>
+                      Create workspace
+                    </Button>
+                  ) : (
+                    <Badge variant="success">Done</Badge>
+                  )}
+                </div>
+
+                <div className="rounded-xl border border-border bg-surface p-4 space-y-2">
+                  <div className="flex items-center gap-2 text-sm font-semibold">
+                    <LayoutTemplate className="h-4.5 w-4.5 text-primary shrink-0" />
+                    <span>2. Explore 12 templates</span>
+                  </div>
+                  <p className="text-xs text-muted-foreground leading-relaxed">
+                    Pick a ready-made starting point like Support, Sales, or Order Collection.
+                  </p>
+                  <Link href="/templates">
+                    <Button variant="outline" size="sm">
+                      Browse templates
+                      <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                    </Button>
+                  </Link>
+                </div>
+
+                <div className="rounded-xl border border-border bg-surface p-4 space-y-2">
+                  <div className="flex items-center gap-2 text-sm font-semibold">
+                    {hasAutomation ? (
+                      <CheckCircle2 className="h-4.5 w-4.5 text-success shrink-0" />
+                    ) : (
+                      <Circle className="h-4.5 w-4.5 text-primary shrink-0" />
+                    )}
+                    <span>3. Build your first draft</span>
+                  </div>
+                  <p className="text-xs text-muted-foreground leading-relaxed">
+                    Walk through plain-language steps and auto-save your first assistant draft.
+                  </p>
+                  <Link href="/automations/new">
+                    <Button size="sm" variant={hasWorkspace ? "primary" : "outline"}>
+                      Start Guided Builder
+                    </Button>
+                  </Link>
+                </div>
+              </div>
+
+              {hasWorkspace && hasAutomation ? (
+                <div className="flex justify-end pt-1">
+                  <Button
+                    variant="accent"
+                    size="sm"
+                    loading={onboardingBusy}
+                    onClick={() => handleOnboarding("complete")}
+                  >
+                    Mark guide complete
+                  </Button>
+                </div>
+              ) : null}
+            </CardContent>
+          </Card>
+        ) : null}
 
         {/* Rollout progress */}
         <Card>
           <CardHeader className="pb-3">
             <CardTitle className="text-base">MavroFlow build progress</CardTitle>
             <CardDescription>
-              We are shipping MavroFlow honestly one phase at a time. You are using Phase 1 today.
+              You are using Phase 2 (Onboarding, Guided Builder &amp; 12 Templates). Execution
+              engine, live testing, and channel connections come in Phases 3–8.
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <StepProgress steps={PHASE_STEPS} currentStep={1} />
+            <StepProgress steps={PHASE_STEPS} currentStep={2} />
           </CardContent>
         </Card>
 
@@ -124,7 +264,7 @@ export default function DashboardPage() {
             <EmptyState
               icon={<Building2 className="h-6 w-6" aria-hidden="true" />}
               title="Create your first business workspace"
-              description="A workspace keeps one business's future automations, FAQs, and settings completely private and separate. You can create multiple workspaces anytime."
+              description="A workspace keeps one business's automations, FAQs, and settings completely private and separate. You can create multiple workspaces anytime."
               action={
                 <Button size="lg" onClick={() => setCreateOpen(true)}>
                   <Plus className="h-4.5 w-4.5" aria-hidden="true" />
@@ -207,6 +347,41 @@ export default function DashboardPage() {
                 <CardHeader className="pb-3">
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                      Automations
+                    </span>
+                    <Badge variant="primary">{automations.length} saved</Badge>
+                  </div>
+                  <CardTitle>Your drafts</CardTitle>
+                  <CardDescription>
+                    {automations.length === 0
+                      ? "No automations yet—start with a template or the Guided Builder."
+                      : `${readyCount} marked Ready for Testing (Phase 4 simulator).`}
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-2 text-sm text-muted-foreground">
+                  <div className="flex items-center gap-2">
+                    <Bot className="h-4 w-4 text-primary" aria-hidden="true" />
+                    <span>Rule Mode active — no paid AI key needed</span>
+                  </div>
+                  <div className="flex gap-2 pt-2">
+                    <Link href="/automations" className="flex-1">
+                      <Button variant="outline" size="sm" className="w-full">
+                        Open list
+                      </Button>
+                    </Link>
+                    <Link href="/templates" className="flex-1">
+                      <Button variant="secondary" size="sm" className="w-full">
+                        Templates
+                      </Button>
+                    </Link>
+                  </div>
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardHeader className="pb-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                       System Health
                     </span>
                     {healthError ? (
@@ -217,7 +392,7 @@ export default function DashboardPage() {
                       <Badge variant="neutral">Checking...</Badge>
                     )}
                   </div>
-                  <CardTitle>Backend & Database</CardTitle>
+                  <CardTitle>Backend &amp; Database</CardTitle>
                   <CardDescription>
                     Live status read directly from the MavroFlow server.
                   </CardDescription>
@@ -238,37 +413,6 @@ export default function DashboardPage() {
                     <ShieldCheck className="h-4 w-4 text-accent" aria-hidden="true" />
                     <span>Workspace isolation enforced</span>
                   </div>
-                  {health?.dialect === "sqlite" ? (
-                    <p className="text-xs text-muted-foreground pt-1">
-                      Running on local SQLite fallback for development. Docker Compose uses
-                      PostgreSQL 16 + pgvector.
-                    </p>
-                  ) : null}
-                </CardContent>
-              </Card>
-
-              <Card>
-                <CardHeader className="pb-3">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                      Coming Next
-                    </span>
-                    <Badge variant="warning">Phase 2</Badge>
-                  </div>
-                  <CardTitle>Guided Automation Builder</CardTitle>
-                  <CardDescription>
-                    Step-by-step wizard and 12 ready-to-use business templates are planned next.
-                  </CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-2 text-sm text-muted-foreground">
-                  <div className="flex items-center gap-2">
-                    <Sparkles className="h-4 w-4 text-warning" aria-hidden="true" />
-                    <span>No automations exist yet in Phase 1</span>
-                  </div>
-                  <p className="text-xs leading-relaxed">
-                    Once Phase 2 launches, you will build, test, and manage your assistants right
-                    from this home screen.
-                  </p>
                 </CardContent>
               </Card>
             </div>
@@ -287,7 +431,7 @@ export default function DashboardPage() {
                   <CardTitle>Recent workspace activity</CardTitle>
                 </div>
                 <CardDescription>
-                  Every real account and workspace change saved in {activeWorkspace.name}.
+                  Every real account, workspace, and draft change saved in {activeWorkspace.name}.
                 </CardDescription>
               </CardHeader>
               <CardContent>

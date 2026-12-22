@@ -28,6 +28,7 @@ interface AuthContextValue {
     preferred_language?: LanguageCode;
     theme_preference?: ThemePreference;
   }) => Promise<User>;
+  updateOnboarding: (action: "complete" | "dismiss" | "reset") => Promise<User>;
 }
 
 const AuthContext = React.createContext<AuthContextValue | null>(null);
@@ -142,6 +143,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     [setPreference]
   );
 
+  const updateOnboarding = React.useCallback(async (action: "complete" | "dismiss" | "reset") => {
+    const updated = await api.updateOnboarding(action);
+    setUser(updated);
+    return updated;
+  }, []);
+
   const activeWorkspace = React.useMemo(
     () => workspaces.find((w) => w.id === activeWorkspaceId) ?? workspaces[0] ?? null,
     [workspaces, activeWorkspaceId]
@@ -161,6 +168,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         register,
         logout,
         updateProfile,
+        updateOnboarding,
       }}
     >
       {children}

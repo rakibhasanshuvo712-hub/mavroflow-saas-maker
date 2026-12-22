@@ -51,11 +51,32 @@ All workspace routes derive identity strictly from the authenticated user and ve
 | `DELETE` | `/api/v1/workspaces/{workspace_id}` | Owner only | `{ confirm_name }` | `200` | Requires exact workspace name confirmation (`400 CONFIRMATION_MISMATCH` otherwise), cascades workspace-owned records safely, logs non-workspace audit event. |
 | `GET` | `/api/v1/workspaces/{workspace_id}/activity` | Member+ | `?limit=20&offset=0` | `200` | Returns paginated real `audit_logs` scoped strictly to that workspace. |
 
-## 3. Planned Endpoints (NOT Implemented in Phase 1)
+## 3. Implemented Endpoints — Phase 2
+
+### Onboarding & Templates
+
+| Method | Path | Auth | Body / Params | Success | Description |
+| --- | --- | --- | --- | --- | --- |
+| `POST` | `/api/v1/auth/onboarding` | Required | `{ action: "complete" \| "dismiss" \| "reset" }` | `200` | Updates user onboarding checklist timestamps and logs audit event. |
+| `GET` | `/api/v1/templates` | Public | `?goal=&q=` | `200` | Lists all 12 beginner-friendly automation templates with plain-language descriptions, required integrations, and publishing guides. |
+| `GET` | `/api/v1/templates/{template_key}` | Public | path `template_key` | `200` | Full template details including `default_workflow` matching `workflow.schema.json`. |
+
+### Workspace Automations & Mode B Describe (`/api/v1/workspaces/{workspace_id}/automations`)
+
+| Method | Path | Auth & Role | Body | Success | Description |
+| --- | --- | --- | --- | --- | --- |
+| `GET` | `` | Member+ | none | `200` | Lists saved automation drafts inside the workspace. |
+| `POST` | `` | Member+ | `{ name, template_key?, goal?, creation_mode?, channels?, business_info?, capabilities?, personality?, draft_step? }` | `201` | Creates a new draft automation with computed `draft_summary` and `workflow_draft`. |
+| `POST` | `/describe` | Member+ | `{ description, preferred_language? }` | `200` | Mode B English/Bangla rule & template matcher (`engine_used: "template_rule_matcher"`, `ai_available: false`) returning matched template, missing info, summary, and draft workflow without saving until approved. |
+| `GET` | `/{automation_id}` | Member+ | none | `200` | Returns single automation draft + `missing_items` + `is_complete_for_testing`. |
+| `PATCH` | `/{automation_id}` | Member+ | partial draft fields + `mark_ready_for_testing?` | `200` | Auto-saves draft, increments `revision`, recomputes plain summary & workflow draft; rejects `mark_ready_for_testing: true` with `422 DRAFT_INCOMPLETE` if details are missing. |
+| `POST` | `/{automation_id}/duplicate` | Member+ | none | `201` | Duplicates draft as a fresh draft at `revision: 1`. |
+| `DELETE` | `/{automation_id}` | Owner or Admin | none | `200` | Deletes draft and logs audit event. |
+
+## 4. Planned Endpoints (NOT Implemented Yet)
 
 | Phase | Prefix | Purpose |
 | --- | --- | --- |
-| Phase 2 | `/api/v1/templates`, `/api/v1/workspaces/{id}/automations` | Template catalog, guided wizard drafts, Mode B draft creation. |
 | Phase 3 | `/api/v1/workspaces/{id}/automations/{aid}/versions`, `/runs` | Immutable publishing, custom execution engine, run history & logs. |
 | Phase 4 | `/api/v1/workspaces/{id}/automations/{aid}/validate`, `/simulate` | Static schema/permission checks & interactive sandbox simulation. |
 | Phase 5 | `/api/v1/workspaces/{id}/widgets`, `/public/widget/{key}` | Website chatbot configuration, branding, public chat WebSocket/REST. |

@@ -2,8 +2,18 @@ import type {
   ActivityListResponse,
   ApiErrorDetail,
   AuthResponse,
+  Automation,
+  BusinessInfo,
+  CapabilityKey,
+  ChannelKey,
+  CreationMode,
+  DescribeAutomationResponse,
+  GoalKey,
   HealthReadyResponse,
   LanguageCode,
+  Personality,
+  TemplateDetail,
+  TemplateSummary,
   ThemePreference,
   User,
   Workspace,
@@ -158,4 +168,86 @@ export const api = {
     request<ActivityListResponse>(
       `/workspaces/${workspaceId}/activity?limit=${limit}&offset=${offset}`
     ),
+
+  updateOnboarding: (action: "complete" | "dismiss" | "reset") =>
+    request<User>("/auth/onboarding", { method: "POST", body: { action } }),
+
+  listTemplates: (params?: { goal?: GoalKey; q?: string }) => {
+    const qs = new URLSearchParams();
+    if (params?.goal) qs.set("goal", params.goal);
+    if (params?.q?.trim()) qs.set("q", params.q.trim());
+    const suffix = qs.toString() ? `?${qs.toString()}` : "";
+    return request<TemplateSummary[]>(`/templates${suffix}`, { skipRefresh: true });
+  },
+
+  getTemplate: (templateKey: string) =>
+    request<TemplateDetail>(`/templates/${encodeURIComponent(templateKey)}`, {
+      skipRefresh: true,
+    }),
+
+  listAutomations: (workspaceId: string) =>
+    request<Automation[]>(`/workspaces/${workspaceId}/automations`),
+
+  createAutomation: (
+    workspaceId: string,
+    payload: {
+      name: string;
+      description?: string | null;
+      template_key?: string;
+      goal?: GoalKey;
+      creation_mode?: CreationMode;
+      channels?: ChannelKey[];
+      business_info?: BusinessInfo;
+      capabilities?: CapabilityKey[];
+      personality?: Personality;
+      draft_step?: number;
+    }
+  ) =>
+    request<Automation>(`/workspaces/${workspaceId}/automations`, {
+      method: "POST",
+      body: payload,
+    }),
+
+  describeAutomation: (
+    workspaceId: string,
+    payload: { description: string; preferred_language: LanguageCode }
+  ) =>
+    request<DescribeAutomationResponse>(`/workspaces/${workspaceId}/automations/describe`, {
+      method: "POST",
+      body: payload,
+    }),
+
+  getAutomation: (workspaceId: string, automationId: string) =>
+    request<Automation>(`/workspaces/${workspaceId}/automations/${automationId}`),
+
+  updateAutomation: (
+    workspaceId: string,
+    automationId: string,
+    payload: {
+      name?: string;
+      description?: string | null;
+      template_key?: string;
+      goal?: GoalKey;
+      channels?: ChannelKey[];
+      business_info?: BusinessInfo;
+      capabilities?: CapabilityKey[];
+      personality?: Personality;
+      draft_step?: number;
+      mark_ready_for_testing?: boolean;
+    }
+  ) =>
+    request<Automation>(`/workspaces/${workspaceId}/automations/${automationId}`, {
+      method: "PATCH",
+      body: payload,
+    }),
+
+  duplicateAutomation: (workspaceId: string, automationId: string) =>
+    request<Automation>(`/workspaces/${workspaceId}/automations/${automationId}/duplicate`, {
+      method: "POST",
+    }),
+
+  deleteAutomation: (workspaceId: string, automationId: string) =>
+    request<{ message: string }>(`/workspaces/${workspaceId}/automations/${automationId}`, {
+      method: "DELETE",
+    }),
 };

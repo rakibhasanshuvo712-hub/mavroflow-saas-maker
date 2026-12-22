@@ -21,7 +21,7 @@ def test_root_and_health_endpoints(client: TestClient) -> None:
     live = client.get("/api/v1/health")
     assert live.status_code == 200
     assert live.json()["status"] == "ok"
-    assert live.json()["phase"] == 1
+    assert live.json()["phase"] == 2
 
     ready = client.get("/api/v1/health/ready")
     assert ready.status_code == 200

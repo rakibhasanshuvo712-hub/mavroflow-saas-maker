@@ -61,9 +61,7 @@ def client(
         yield test_client
 
 
-def make_client(
-    test_settings: Settings, db_session_factory: sessionmaker[Session]
-) -> TestClient:
+def make_client(test_settings: Settings, db_session_factory: sessionmaker[Session]) -> TestClient:
     """Create an independent TestClient with its own cookie jar sharing the test DB."""
     app = create_app()
 

@@ -85,6 +85,10 @@ class ChangePasswordRequest(BaseModel):
         return _validate_strong_password(value)
 
 
+class OnboardingActionRequest(BaseModel):
+    action: Literal["complete", "dismiss", "reset"]
+
+
 class UserResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
@@ -94,6 +98,8 @@ class UserResponse(BaseModel):
     preferred_language: LanguageCode
     theme_preference: ThemePreference
     is_platform_admin: bool
+    onboarding_completed_at: datetime | None = None
+    onboarding_dismissed_at: datetime | None = None
     created_at: datetime
 
 

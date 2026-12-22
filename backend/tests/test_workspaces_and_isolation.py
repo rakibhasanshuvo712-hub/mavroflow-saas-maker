@@ -170,9 +170,7 @@ def test_workspace_role_permissions(
     assert viewer.get(f"/api/v1/workspaces/{ws_id}").status_code == 200
     assert viewer.get(f"/api/v1/workspaces/{ws_id}").json()["member_count"] == 3
     assert viewer.get(f"/api/v1/workspaces/{ws_id}/activity").status_code == 200
-    assert (
-        viewer.patch(f"/api/v1/workspaces/{ws_id}", json={"name": "No"}).status_code == 403
-    )
+    assert viewer.patch(f"/api/v1/workspaces/{ws_id}", json={"name": "No"}).status_code == 403
     assert (
         viewer.request(
             "DELETE", f"/api/v1/workspaces/{ws_id}", json={"confirm_name": "Studio Flow"}
@@ -181,9 +179,7 @@ def test_workspace_role_permissions(
     )
 
     # Admin can update, cannot delete
-    admin_edit = admin.patch(
-        f"/api/v1/workspaces/{ws_id}", json={"description": "Admin edit"}
-    )
+    admin_edit = admin.patch(f"/api/v1/workspaces/{ws_id}", json={"description": "Admin edit"})
     assert admin_edit.status_code == 200
     assert (
         admin.request(

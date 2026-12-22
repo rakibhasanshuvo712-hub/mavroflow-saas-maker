@@ -8,6 +8,13 @@ import { StepProgress } from "@/components/ui/patterns";
 import { ThemeProvider } from "@/components/providers/theme-provider";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { formatRelativeDate } from "@/lib/utils";
+import {
+  CAPABILITY_OPTIONS,
+  CHANNEL_OPTIONS,
+  GOAL_OPTIONS,
+  STATUS_META,
+  TONE_OPTIONS,
+} from "@/lib/phase2-meta";
 
 describe("MavroFlow Design System components", () => {
   it("disables button and shows spinner when loading", async () => {
@@ -82,5 +89,13 @@ describe("MavroFlow Design System components", () => {
     expect(formatRelativeDate(new Date().toISOString())).toBe("Just now");
     const fiveMinsAgo = new Date(Date.now() - 5 * 60 * 1000).toISOString();
     expect(formatRelativeDate(fiveMinsAgo)).toBe("5 mins ago");
+  });
+
+  it("exposes beginner-friendly Phase 2 builder options without jargon", () => {
+    expect(GOAL_OPTIONS).toHaveLength(7);
+    expect(CHANNEL_OPTIONS).toHaveLength(5);
+    expect(CAPABILITY_OPTIONS).toHaveLength(9);
+    expect(TONE_OPTIONS).toHaveLength(4);
+    expect(STATUS_META.ready_for_testing.label).toBe("Ready for Testing");
   });
 });

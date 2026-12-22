@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { motion } from "framer-motion";
-import { KeyRound, Palette, UserRound } from "lucide-react";
+import { Compass, KeyRound, Palette, UserRound } from "lucide-react";
 import { AppShell } from "@/components/layout/app-shell";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { useAuth } from "@/components/providers/auth-provider";
@@ -14,7 +14,7 @@ import { Alert } from "@/components/ui/feedback";
 import { Input, Label, Select } from "@/components/ui/input";
 
 export default function SettingsPage() {
-  const { user, updateProfile } = useAuth();
+  const { user, updateProfile, updateOnboarding } = useAuth();
   const [fullName, setFullName] = React.useState(user?.full_name ?? "");
   const [language, setLanguage] = React.useState<LanguageCode>(user?.preferred_language ?? "en");
   const [profileMsg, setProfileMsg] = React.useState<{ type: "success" | "danger"; text: string } | null>(
@@ -29,6 +29,7 @@ export default function SettingsPage() {
   );
   const [passwordSaving, setPasswordSaving] = React.useState(false);
   const [themeMsg, setThemeMsg] = React.useState<string | null>(null);
+  const [guideMsg, setGuideMsg] = React.useState<string | null>(null);
 
   React.useEffect(() => {
     if (user) {
@@ -167,6 +168,32 @@ export default function SettingsPage() {
           <CardContent className="space-y-2">
             <ThemeToggle onSelect={handleThemeSync} />
             {themeMsg ? <p className="text-xs text-muted-foreground">{themeMsg}</p> : null}
+          </CardContent>
+        </Card>
+
+        {/* Quick Start Guide */}
+        <Card>
+          <CardHeader>
+            <div className="flex items-center gap-2">
+              <Compass className="h-5 w-5 text-primary" aria-hidden="true" />
+              <CardTitle>Quick start guide</CardTitle>
+            </div>
+            <CardDescription>
+              Reopen the 3-step beginner checklist on your Home screen anytime.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-2">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={async () => {
+                await updateOnboarding("reset");
+                setGuideMsg("The quick start guide is back on your Home screen.");
+              }}
+            >
+              Show quick start guide again
+            </Button>
+            {guideMsg ? <p className="text-xs text-success">{guideMsg}</p> : null}
           </CardContent>
         </Card>
 

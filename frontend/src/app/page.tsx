@@ -190,18 +190,19 @@ export default function LandingPage() {
                 />
                 <div className="space-y-1">
                   <p className="text-sm font-semibold text-foreground">
-                    Current release: Phase 1 — Foundation & Workspaces
+                    Current release: Phase 2 — Onboarding, Guided Builder &amp; 12 Templates
                   </p>
                   <p className="text-sm text-muted-foreground">
-                    Sign up, create isolated business workspaces, customize light or dark themes,
-                    and manage account settings today. Next up in Phase 2: the step-by-step Guided
-                    Automation Builder and template library.
+                    Create isolated business workspaces, follow the beginner quick start, explore 12
+                    ready-made templates, describe what you want in plain English or Bangla, and
+                    auto-save drafts in our step-by-step Guided Builder. Next up in Phase 3: the
+                    custom Python execution engine.
                   </p>
                 </div>
               </div>
               <Link href="/signup" className="shrink-0">
                 <Button variant="primary" size="sm">
-                  Start Phase 1
+                  Try Phase 2
                 </Button>
               </Link>
             </CardContent>

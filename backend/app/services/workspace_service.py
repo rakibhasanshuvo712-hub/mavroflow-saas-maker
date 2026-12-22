@@ -95,9 +95,7 @@ def list_user_workspaces(db: Session, *, user: User) -> list[WorkspaceResponse]:
         .where(WorkspaceMember.user_id == user.id)
         .order_by(Workspace.created_at.desc())
     ).all()
-    return [
-        _to_workspace_response(workspace, role, int(count)) for workspace, role, count in rows
-    ]
+    return [_to_workspace_response(workspace, role, int(count)) for workspace, role, count in rows]
 
 
 def create_workspace(
@@ -130,7 +128,7 @@ def create_workspace(
         entity_id=str(workspace.id),
         workspace_id=workspace.id,
         actor_user_id=user.id,
-        summary=f"Created business workspace \"{workspace.name}\"",
+        summary=f'Created business workspace "{workspace.name}"',
         metadata={
             "business_category": workspace.business_category,
             "default_language": workspace.default_language,
@@ -208,7 +206,7 @@ def update_workspace(
             entity_id=str(workspace.id),
             workspace_id=workspace.id,
             actor_user_id=user.id,
-            summary=f"Updated workspace settings for \"{workspace.name}\"",
+            summary=f'Updated workspace settings for "{workspace.name}"',
             metadata={"fields": changed},
         )
         db.commit()
@@ -243,7 +241,7 @@ def delete_workspace(
         raise AppError(
             status_code=400,
             code="CONFIRMATION_MISMATCH",
-            message=f"Please type \"{workspace.name}\" exactly to confirm deletion.",
+            message=f'Please type "{workspace.name}" exactly to confirm deletion.',
         )
 
     deleted_name = workspace.name
@@ -257,7 +255,7 @@ def delete_workspace(
         entity_id=deleted_id,
         workspace_id=None,
         actor_user_id=user.id,
-        summary=f"Deleted business workspace \"{deleted_name}\"",
+        summary=f'Deleted business workspace "{deleted_name}"',
     )
     db.delete(workspace)
     db.commit()
@@ -272,12 +270,9 @@ def list_workspace_activity(
     limit: int = 20,
     offset: int = 0,
 ) -> ActivityListResponse:
-    workspace, _membership = _get_membership_and_workspace(
-        db, user=user, workspace_id=workspace_id
-    )
+    workspace, _membership = _get_membership_and_workspace(db, user=user, workspace_id=workspace_id)
     total = (
-        db.scalar(select(func.count(AuditLog.id)).where(AuditLog.workspace_id == workspace.id))
-        or 0
+        db.scalar(select(func.count(AuditLog.id)).where(AuditLog.workspace_id == workspace.id)) or 0
     )
     rows = db.scalars(
         select(AuditLog)

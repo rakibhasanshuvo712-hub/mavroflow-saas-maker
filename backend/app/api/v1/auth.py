@@ -14,12 +14,13 @@ from app.schemas.auth import (
     AuthResponse,
     ChangePasswordRequest,
     LoginRequest,
+    OnboardingActionRequest,
     RegisterRequest,
     UpdateProfileRequest,
     UserResponse,
 )
 from app.schemas.common import MessageResponse
-from app.services import auth_service
+from app.services import auth_service, automation_service
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
@@ -127,6 +128,16 @@ def update_me(
     current_user: User = Depends(get_current_user),
 ) -> UserResponse:
     user = auth_service.update_user_profile(db, user=current_user, payload=payload)
+    return UserResponse.model_validate(user)
+
+
+@router.post("/onboarding", response_model=UserResponse)
+def update_onboarding(
+    payload: OnboardingActionRequest,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> UserResponse:
+    user = automation_service.update_onboarding_state(db, user=current_user, action=payload.action)
     return UserResponse.model_validate(user)
 
 
