@@ -19,6 +19,7 @@ export default function SignupPage() {
   const router = useRouter();
   const { user, loading, register } = useAuth();
   const [fullName, setFullName] = React.useState("");
+  const [businessName, setBusinessName] = React.useState("");
   const [email, setEmail] = React.useState("");
   const [password, setPassword] = React.useState("");
   const [language, setLanguage] = React.useState<LanguageCode>("en");
@@ -42,6 +43,10 @@ export default function SignupPage() {
       setError("Please use at least 8 characters with at least one letter and one number.");
       return;
     }
+    if (businessName.trim() && businessName.trim().length < 2) {
+      setError("If adding a business name, please use at least 2 characters.");
+      return;
+    }
     setSubmitting(true);
     try {
       await register({
@@ -49,6 +54,7 @@ export default function SignupPage() {
         email: email.trim(),
         password,
         preferred_language: language,
+        business_name: businessName.trim() || undefined,
       });
       router.push("/dashboard");
     } catch (err) {
@@ -79,11 +85,23 @@ export default function SignupPage() {
           className="w-full max-w-md"
         >
           <Card>
-            <CardHeader className="space-y-1.5">
+            <CardHeader className="space-y-2">
+              <div className="flex flex-wrap gap-1.5 text-[11px] font-semibold text-accent-foreground">
+                <span className="rounded-full bg-accent-soft px-2.5 py-0.5">
+                  1. Sign up
+                </span>
+                <span className="text-muted-foreground">→</span>
+                <span className="rounded-full bg-surface-muted px-2.5 py-0.5 text-muted-foreground">
+                  2. Pick a template
+                </span>
+                <span className="text-muted-foreground">→</span>
+                <span className="rounded-full bg-surface-muted px-2.5 py-0.5 text-muted-foreground">
+                  3. Save your draft
+                </span>
+              </div>
               <CardTitle className="text-2xl font-bold">Create your account</CardTitle>
               <CardDescription>
-                Start your private MavroFlow account. Next, we&apos;ll help you create your first
-                business workspace.
+                One quick form—add your business name now to jump straight into building.
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -104,6 +122,22 @@ export default function SignupPage() {
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
                     required
+                  />
+                </div>
+
+                <div className="space-y-1.5">
+                  <Label htmlFor="signup-business">
+                    Your business name{" "}
+                    <span className="text-xs font-normal text-muted-foreground">
+                      (optional — saves a step!)
+                    </span>
+                  </Label>
+                  <Input
+                    id="signup-business"
+                    type="text"
+                    placeholder="e.g., Green Leaf Bakery"
+                    value={businessName}
+                    onChange={(e) => setBusinessName(e.target.value)}
                   />
                 </div>
 

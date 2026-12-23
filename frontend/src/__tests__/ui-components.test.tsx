@@ -12,6 +12,8 @@ import {
   CAPABILITY_OPTIONS,
   CHANNEL_OPTIONS,
   GOAL_OPTIONS,
+  POPULAR_STARTERS,
+  SAMPLE_BUSINESS_INFO,
   STATUS_META,
   TONE_OPTIONS,
 } from "@/lib/phase2-meta";
@@ -96,6 +98,9 @@ describe("MavroFlow Design System components", () => {
     expect(CHANNEL_OPTIONS).toHaveLength(5);
     expect(CAPABILITY_OPTIONS).toHaveLength(9);
     expect(TONE_OPTIONS).toHaveLength(4);
+    expect(POPULAR_STARTERS).toHaveLength(3);
+    expect(SAMPLE_BUSINESS_INFO.business_description.toLowerCase()).toContain("sample");
+    expect(SAMPLE_BUSINESS_INFO.faqs.length).toBeGreaterThan(10);
     expect(STATUS_META.ready_for_testing.label).toBe("Ready for Testing");
   });
 });

@@ -117,6 +117,7 @@ export const api = {
     email: string;
     password: string;
     preferred_language: LanguageCode;
+    business_name?: string;
   }) => request<AuthResponse>("/auth/register", { method: "POST", body: payload, skipRefresh: true }),
 
   login: (payload: { email: string; password: string }) =>

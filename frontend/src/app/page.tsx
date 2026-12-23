@@ -15,6 +15,7 @@ import {
 import { BrandLogo } from "@/components/layout/brand-logo";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { useAuth } from "@/components/providers/auth-provider";
+import { POPULAR_STARTERS } from "@/lib/phase2-meta";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/feedback";
@@ -148,6 +149,85 @@ export default function LandingPage() {
                 </ul>
               </div>
             </motion.div>
+          </div>
+        </section>
+
+        {/* How it works in 3 tiny steps */}
+        <section className="mx-auto max-w-6xl px-4 pt-14 sm:px-6 sm:pt-18">
+          <div className="mb-8 max-w-2xl space-y-2">
+            <Badge variant="primary">Super simple</Badge>
+            <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">
+              How it works in 3 tiny steps
+            </h2>
+            <p className="text-base text-muted-foreground">
+              If you can answer simple everyday questions, you can build an automation with
+              MavroFlow.
+            </p>
+          </div>
+          <div className="grid gap-4 md:grid-cols-3">
+            {[
+              {
+                step: "1",
+                title: "Name your business",
+                desc: "Sign up and add your business name in one short form. Your data stays completely private.",
+              },
+              {
+                step: "2",
+                title: "Pick a ready-made idea",
+                desc: "Choose from 12 templates—or just describe what you want in English or বাংলা.",
+              },
+              {
+                step: "3",
+                title: "Answer simple questions",
+                desc: "Add your FAQs, pick a friendly tone, review the plain-language plan, and save automatically.",
+              },
+            ].map((item) => (
+              <Card key={item.step}>
+                <CardHeader>
+                  <span className="mb-2 flex h-9 w-9 items-center justify-center rounded-full bg-primary text-sm font-bold text-primary-foreground">
+                    {item.step}
+                  </span>
+                  <CardTitle>{item.title}</CardTitle>
+                  <CardDescription>{item.desc}</CardDescription>
+                </CardHeader>
+              </Card>
+            ))}
+          </div>
+
+          <div className="mt-12 space-y-4">
+            <div className="flex flex-wrap items-end justify-between gap-2">
+              <div>
+                <h3 className="text-xl font-bold tracking-tight">Popular ready-made ideas</h3>
+                <p className="text-sm text-muted-foreground">
+                  Start from what other small businesses use most—zero coding, zero paid AI APIs.
+                </p>
+              </div>
+              <Link
+                href={user ? "/templates" : "/signup"}
+                className="text-sm font-semibold text-primary hover:underline"
+              >
+                See all 12 templates →
+              </Link>
+            </div>
+            <div className="grid gap-4 md:grid-cols-3">
+              {POPULAR_STARTERS.map((starter) => (
+                <Link
+                  key={starter.templateKey}
+                  href={user ? "/templates" : "/signup"}
+                  className="block group"
+                >
+                  <Card className="h-full transition-colors group-hover:border-primary/50">
+                    <CardHeader>
+                      <Badge variant="accent" className="w-fit">
+                        {starter.badge}
+                      </Badge>
+                      <CardTitle className="mt-1">{starter.title}</CardTitle>
+                      <CardDescription>{starter.subtitle}</CardDescription>
+                    </CardHeader>
+                  </Card>
+                </Link>
+              ))}
+            </div>
           </div>
         </section>
 

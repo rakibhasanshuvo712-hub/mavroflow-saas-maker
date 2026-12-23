@@ -29,6 +29,19 @@ class RegisterRequest(BaseModel):
     email: EmailStr
     password: str
     preferred_language: LanguageCode = "en"
+    business_name: str | None = Field(default=None, max_length=100)
+
+    @field_validator("business_name")
+    @classmethod
+    def clean_business_name(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        cleaned = " ".join(value.split())
+        if not cleaned:
+            return None
+        if len(cleaned) < 2:
+            raise ValueError("If adding a business name, please use at least 2 characters.")
+        return cleaned
 
     @field_validator("full_name")
     @classmethod

@@ -217,3 +217,43 @@ export const GOAL_LABEL_MAP: Record<GoalKey, string> = {
   social: "Social Media",
   custom: "Custom",
 };
+
+export const POPULAR_STARTERS: {
+  templateKey: string;
+  title: string;
+  subtitle: string;
+  badge: string;
+}[] = [
+  {
+    templateKey: "order_collection",
+    title: "Order Collector",
+    subtitle: "Take product, quantity, and phone details cleanly—no missed orders.",
+    badge: "Most popular",
+  },
+  {
+    templateKey: "faq_assistant",
+    title: "FAQ Helper",
+    subtitle: "Answer opening hours, location, and pricing questions instantly.",
+    badge: "No AI needed",
+  },
+  {
+    templateKey: "social_media_reply",
+    title: "Social DM Reply",
+    subtitle: "Reply quickly to Facebook & Instagram “Price please?” messages.",
+    badge: "EN & বাংলা",
+  },
+];
+
+export const SAMPLE_BUSINESS_INFO = {
+  business_description:
+    "Friendly neighborhood bakery offering fresh breads, birthday cakes, and daily pastries with city delivery. (Sample text — replace with your real details.)",
+  products_services:
+    "Sourdough Loaf, Chocolate Fudge Cake (1lb / 2lb), Butter Croissant Box (6 pcs).",
+  pricing:
+    "Sourdough 350 BDT, Chocolate Cake 1,200 BDT/lb, Delivery fee 80 BDT inside city.",
+  faqs:
+    "Q: What are your hours? A: Open 9 AM – 8 PM daily.\nQ: How fast is delivery? A: Same-day or next-day inside the city.",
+  policies:
+    "Custom cakes require 24 hours notice. Cash on delivery and mobile banking accepted.",
+  contact_info: "Phone/WhatsApp: +880 1XXX-XXXXXX (sample placeholder).",
+};

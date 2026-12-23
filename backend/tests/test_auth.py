@@ -181,6 +181,37 @@ def test_profile_update_and_change_password_revokes_other_device(
     assert device_b.post("/api/v1/auth/refresh").status_code == 401
 
 
+def test_register_with_optional_business_name_creates_workspace(client: TestClient) -> None:
+    res = client.post(
+        "/api/v1/auth/register",
+        json={
+            "full_name": "Salma Khatun",
+            "email": "salma-ws@example.com",
+            "password": "SafePassword123",
+            "preferred_language": "both",
+            "business_name": "  Sunny Leaf Bakery  ",
+        },
+    )
+    assert res.status_code == 201
+    ws_list = client.get("/api/v1/workspaces").json()
+    assert len(ws_list) == 1
+    assert ws_list[0]["name"] == "Sunny Leaf Bakery"
+    assert ws_list[0]["role"] == "owner"
+    assert ws_list[0]["default_language"] == "both"
+
+    # Invalid 1-char business name returns friendly 422
+    bad = client.post(
+        "/api/v1/auth/register",
+        json={
+            "full_name": "Short Biz",
+            "email": "short-biz@example.com",
+            "password": "SafePassword123",
+            "business_name": "A",
+        },
+    )
+    assert bad.status_code == 422
+
+
 def test_production_rejects_dev_secret_and_insecure_cookie() -> None:
     with pytest.raises(ValidationError):
         Settings(

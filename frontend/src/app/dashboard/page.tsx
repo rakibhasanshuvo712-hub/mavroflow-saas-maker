@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import {
   Activity,
@@ -23,7 +24,8 @@ import {
 import { AppShell } from "@/components/layout/app-shell";
 import { useAuth } from "@/components/providers/auth-provider";
 import { WorkspaceFormDialog } from "@/components/workspace/workspace-form-dialog";
-import { api } from "@/lib/api-client";
+import { api, ApiError } from "@/lib/api-client";
+import { POPULAR_STARTERS } from "@/lib/phase2-meta";
 import type { AuditLogItem, Automation, HealthReadyResponse } from "@/lib/types";
 import { formatRelativeDate, LANGUAGE_LABELS, ROLE_LABELS } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -39,6 +41,7 @@ const PHASE_STEPS = [
 ];
 
 export default function DashboardPage() {
+  const router = useRouter();
   const {
     user,
     activeWorkspace,
@@ -54,6 +57,34 @@ export default function DashboardPage() {
   const [automations, setAutomations] = React.useState<Automation[]>([]);
   const [activityLoading, setActivityLoading] = React.useState(false);
   const [onboardingBusy, setOnboardingBusy] = React.useState(false);
+  const [starterBusyKey, setStarterBusyKey] = React.useState<string | null>(null);
+  const [starterError, setStarterError] = React.useState<string | null>(null);
+
+  const handleQuickStart = async (templateKey: string, title: string) => {
+    if (!activeWorkspace) {
+      setCreateOpen(true);
+      return;
+    }
+    setStarterBusyKey(templateKey);
+    setStarterError(null);
+    try {
+      const created = await api.createAutomation(activeWorkspace.id, {
+        name: `${activeWorkspace.name} — ${title}`.slice(0, 120),
+        template_key: templateKey,
+        creation_mode: "template",
+        draft_step: 3,
+      });
+      router.push(`/automations/${created.id}/builder`);
+    } catch (err) {
+      setStarterError(
+        err instanceof ApiError
+          ? err.message
+          : "Could not start that template right now. Please try again."
+      );
+    } finally {
+      setStarterBusyKey(null);
+    }
+  };
 
   React.useEffect(() => {
     let active = true;
@@ -246,6 +277,44 @@ export default function DashboardPage() {
         ) : null}
 
         {/* Rollout progress */}
+        <Card>
+          <CardHeader className="pb-3">
+            <CardTitle className="text-base">Start in 1 click</CardTitle>
+            <CardDescription>
+              Tap a popular idea to open the Guided Builder ready to go—no setup headaches.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            {starterError ? <Alert variant="danger">{starterError}</Alert> : null}
+            <div className="grid gap-3 md:grid-cols-3">
+              {POPULAR_STARTERS.map((s) => (
+                <div
+                  key={s.templateKey}
+                  className="flex flex-col justify-between gap-3 rounded-xl border border-border bg-surface-muted/40 p-4"
+                >
+                  <div className="space-y-1.5">
+                    <Badge variant="accent" className="w-fit">
+                      {s.badge}
+                    </Badge>
+                    <p className="text-sm font-semibold text-foreground">{s.title}</p>
+                    <p className="text-xs leading-relaxed text-muted-foreground">{s.subtitle}</p>
+                  </div>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    loading={starterBusyKey === s.templateKey}
+                    disabled={activeWorkspace?.role === "viewer"}
+                    onClick={() => void handleQuickStart(s.templateKey, s.title)}
+                  >
+                    {activeWorkspace ? "Start this draft" : "Create workspace & start"}
+                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </Button>
+                </div>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+
         <Card>
           <CardHeader className="pb-3">
             <CardTitle className="text-base">MavroFlow build progress</CardTitle>

@@ -21,6 +21,7 @@ interface AuthContextValue {
     email: string;
     password: string;
     preferred_language: LanguageCode;
+    business_name?: string;
   }) => Promise<void>;
   logout: () => Promise<void>;
   updateProfile: (payload: {
@@ -106,14 +107,21 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       email: string;
       password: string;
       preferred_language: LanguageCode;
+      business_name?: string;
     }) => {
       const res = await api.register(payload);
       setUser(res.user);
-      setWorkspaces([]);
-      setActiveWsIdState(null);
-      window.localStorage.removeItem(ACTIVE_WS_KEY);
+      if (payload.business_name?.trim()) {
+        const list = await api.listWorkspaces();
+        setWorkspaces(list);
+        pickActiveWorkspace(list);
+      } else {
+        setWorkspaces([]);
+        setActiveWsIdState(null);
+        window.localStorage.removeItem(ACTIVE_WS_KEY);
+      }
     },
-    []
+    [pickActiveWorkspace]
   );
 
   const logout = React.useCallback(async () => {

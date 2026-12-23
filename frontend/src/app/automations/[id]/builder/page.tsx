@@ -25,6 +25,7 @@ import {
   CHANNEL_OPTIONS,
   GOAL_OPTIONS,
   LENGTH_OPTIONS,
+  SAMPLE_BUSINESS_INFO,
   STATUS_META,
   TONE_OPTIONS,
 } from "@/lib/phase2-meta";
@@ -214,6 +215,9 @@ export default function GuidedBuilderPage() {
     const clamped = Math.min(Math.max(nextStep, 1), 6);
     setStep(clamped);
     setNotice(null);
+    if (typeof window !== "undefined") {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
     if (draft && canEdit) {
       await persistDraft(draft, clamped);
     }
@@ -469,11 +473,38 @@ export default function GuidedBuilderPage() {
           {step === 3 ? (
             <>
               <CardHeader>
-                <Badge variant="accent" className="w-fit">Step 3 of 6</Badge>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <Badge variant="accent" className="w-fit">Step 3 of 6</Badge>
+                  {canEdit ? (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => {
+                        applyChange((prev) => ({
+                          ...prev,
+                          business_info: {
+                            ...prev.business_info,
+                            business_name:
+                              prev.business_info.business_name.trim() ||
+                              activeWorkspace?.name ||
+                              "Sunny Leaf Bakery (Sample)",
+                            ...SAMPLE_BUSINESS_INFO,
+                          },
+                        }));
+                        setNotice(
+                          "Sample example text inserted—edit it with your real business info anytime."
+                        );
+                      }}
+                    >
+                      Insert sample example
+                    </Button>
+                  ) : null}
+                </div>
                 <CardTitle>Tell your assistant about your business</CardTitle>
                 <CardDescription>
-                  Your assistant uses only the information you provide here so it never makes up
-                  wrong prices or policies. PDF, CSV, Excel, and website uploads arrive in Phase 6.
+                  Just write in plain everyday words—don&apos;t worry about formatting. Your
+                  assistant uses only what you enter here. PDF, CSV, Excel, and website uploads
+                  arrive in Phase 6.
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">

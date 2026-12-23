@@ -19,7 +19,9 @@ from app.core.security import (
     password_needs_rehash,
     verify_password,
 )
+from app.db.session import set_rls_context
 from app.models.user import RefreshSession, User
+from app.models.workspace import Workspace, WorkspaceMember
 from app.schemas.auth import (
     ChangePasswordRequest,
     LoginRequest,
@@ -27,6 +29,7 @@ from app.schemas.auth import (
     UpdateProfileRequest,
 )
 from app.services.audit_service import record_audit_event
+from app.services.workspace_service import _generate_unique_slug
 
 
 def _as_utc(value: datetime) -> datetime:
@@ -96,6 +99,37 @@ def register_user(
         summary="Created MavroFlow account",
         metadata={"preferred_language": user.preferred_language},
     )
+
+    if payload.business_name:
+        # Ensure PostgreSQL FORCE RLS permits creating the initial workspace for this new user.
+        set_rls_context(db, user_id=user.id)
+        workspace = Workspace(
+            name=payload.business_name,
+            slug=_generate_unique_slug(db, payload.business_name),
+            default_language=user.preferred_language,
+            timezone="UTC",
+            created_by_user_id=user.id,
+        )
+        db.add(workspace)
+        db.flush()
+        db.add(
+            WorkspaceMember(
+                workspace_id=workspace.id,
+                user_id=user.id,
+                role="owner",
+            )
+        )
+        record_audit_event(
+            db,
+            action="workspace.created",
+            entity_type="workspace",
+            entity_id=str(workspace.id),
+            workspace_id=workspace.id,
+            actor_user_id=user.id,
+            summary=f'Created business workspace "{workspace.name}" during sign-up',
+            metadata={"source": "signup"},
+        )
+
     db.commit()
     db.refresh(user)
     return user, access_token, raw_refresh, expires_in

@@ -2,17 +2,44 @@
 
 **Build Your AI. Automate Your World.**
 
-MavroFlow is a **web-based, multi-tenant, no-code AI automation and AI agent builder SaaS** designed for everyone—especially non-technical business owners, shop owners, creators, freelancers, and service providers.
-
 > *"Tell us what you want to automate. We will guide you through building it."*
 
-## Current Status: Phase 2 Complete
+MavroFlow is a **web-based, multi-tenant, no-code AI automation and AI agent builder SaaS** built so anyone—even with zero technical knowledge—can create, configure, review, and manage business automations step by step.
 
-This repository implements **Phase 1 & Phase 2**:
-- **Phase 1:** Architecture & product docs (`docs/`), FastAPI backend (`backend/`) with Argon2id auth, rotating refresh sessions, multi-tenant business workspaces, RBAC, audit logs, PostgreSQL-primary Alembic migrations (with RLS), Next.js 15 + Tailwind v4 + Framer Motion design system, Light/Dark/System themes, and `/design-system`.
-- **Phase 2:** Beginner first-run onboarding checklist (dismissible & resettable), **12 automation templates** (`/templates`), Workspace Automations manager (`/automations`), **Mode B *Describe What You Want*** (`/automations/describe`, honest English/Bangla rule & template matcher), and **Mode A *Guided Builder Wizard*** (`/automations/new`, `/automations/[id]/builder`) with auto-save draft, Undo/Redo, Back/Continue, plain-language summary review, and `workflow.schema.json` draft generation.
+---
 
-Later phases (Execution Engine, Test Simulator, Website Widget, Local AI/RAG, Integrations, Analytics/Admin, Production Hardening) are documented in [docs/ROADMAP.md](./docs/ROADMAP.md).
+## Live Links (Ready Right Now)
+
+| What | URL |
+| --- | --- |
+| **Live Web App** | https://mavroflow-frontend.vercel.app |
+| **Sign Up (1-Step)** | https://mavroflow-frontend.vercel.app/signup |
+| **12 Templates Library** | https://mavroflow-frontend.vercel.app/templates |
+| **Guided Builder (Mode A)** | https://mavroflow-frontend.vercel.app/automations/new |
+| **Describe Mode (Mode B)** | https://mavroflow-frontend.vercel.app/automations/describe |
+| **Design System Gallery** | https://mavroflow-frontend.vercel.app/design-system |
+| **Live API & Swagger Docs** | https://mavroflow-backend.vercel.app/docs |
+| **API Database Health** | https://mavroflow-backend.vercel.app/api/v1/health/ready |
+| **GitHub Repository** | https://github.com/rakibhasanshuvo712-hub/mavroflow-saas-maker |
+
+---
+
+## Easiest 3-Minute Start (Zero Coding!)
+
+1. Open **https://mavroflow-frontend.vercel.app/signup**.
+2. Enter your name, email, password, **and optional business name** (this creates your private workspace in the same step!).
+3. On Home (`/dashboard`), tap any **Start in 1 click** card (*Order Collector*, *FAQ Helper*, or *Social DM Reply*) — or click **Insert sample example** in Step 3 to see how easy it is.
+4. Review your plain-language plan in **Step 6** and click **Mark Ready for Testing**. Everything auto-saves automatically.
+
+---
+
+## Current Status: Phase 2 Complete (Live on Vercel + Neon PostgreSQL)
+
+- **Phase 1 (Complete):** Multi-tenant FastAPI backend, Argon2id auth + rotating refresh sessions, business workspaces, RBAC, audit logs, PostgreSQL Alembic migrations with `FORCE ROW LEVEL SECURITY`, Next.js 15 + Tailwind v4 + Framer Motion UI, Light/Dark/System themes, Bangla & English fonts.
+- **Phase 2 (Complete):** 1-step optional workspace signup, beginner quick-start checklist, **1-click starter cards**, **12 ready-made templates**, **Mode B *Describe What You Want*** (honest English/Bangla rule & template matcher — zero paid AI APIs), **Mode A *Guided Builder*** (Steps 1–6 with auto-save, Undo/Redo, smooth scroll, *"Insert sample example"* helper, plain-language summary review, and `workflow.schema.json` drafts).
+- **Next Phases (Planned in [docs/ROADMAP.md](./docs/ROADMAP.md)):** Phase 3 (Custom Execution Engine + optional React Flow builder), Phase 4 (Interactive Test Simulator), Phase 5 (Website Chat Widget), Phase 6 (Local AI / Ollama + RAG / PDF-CSV-Excel uploads), Phases 7–8 (Meta, WhatsApp & Email), Phase 9 (Analytics, Team Invites & Admin), Phase 10 (Security & Production Hardening).
+
+---
 
 ## Documentation
 
@@ -24,167 +51,95 @@ Later phases (Execution Engine, Test Simulator, Website Widget, Local AI/RAG, In
 - [API Specification](./docs/API_SPEC.md)
 - [UI Design System](./docs/DESIGN_SYSTEM.md)
 - [Development Roadmap](./docs/ROADMAP.md)
+- [QA Test Report](./docs/QA_REPORT.md)
 
-## Quick Start (Docker Compose — PostgreSQL + Redis + Backend + Frontend)
+---
 
+## Quick Local Run (For Developers)
+
+### Option A — Docker Compose (PostgreSQL 16 + pgvector + Redis)
 ```bash
 docker compose up --build
 ```
+- Frontend: `http://localhost:3000`
+- Backend Docs: `http://localhost:8000/docs`
 
-- Frontend: http://localhost:3000
-- Backend API & OpenAPI Docs: http://localhost:8000/docs
-
-## Quick Start (Local Without Docker)
-
-### Backend (`backend/`)
-
+### Option B — Without Docker
 ```bash
+# Backend
 cd backend
 uv venv --python 3.12
 uv pip install -e ".[dev]"
 copy .env.example .env
 uv run alembic upgrade head
 uv run uvicorn app.main:app --reload --port 8000
-```
 
-> Note: When PostgreSQL is not installed locally, `backend/.env.example` defaults to `sqlite:///./mavroflow_dev.db` for local development and tests. For PostgreSQL, set `DATABASE_URL=postgresql+psycopg://mavroflow:password@localhost:5432/mavroflow`.
-
-### Frontend (`frontend/`)
-
-```bash
+# Frontend (second terminal)
 cd frontend
 npm install
 copy .env.example .env.local
 npm run dev
 ```
 
-## Running Tests
+---
+
+## QA & Automated Test Commands
 
 ```bash
-# Backend
-cd backend && uv run pytest && uv run ruff check app tests
+# Backend lint + unit/integration/RBAC/isolation/Alembic tests
+cd backend && uv run ruff check app tests && uv run pytest -v
 
-# Frontend
-cd frontend && npm run lint && npm run typecheck && npm run test && npm run build
+# Frontend typecheck + lint + component tests + production build
+cd frontend && npm run typecheck && npm run lint && npm run test && npm run build
+
+# Live production API QA smoke test (creates temp test users, verifies everything, cleans up)
+cd backend && uv run python tests/qa_live_smoke.py
 ```
 
 ---
 
-## বাংলায় সম্পূর্ণ গাইড: MavroFlow দিয়ে কীভাবে একটি SaaS প্রোডাক্ট তৈরি ও লঞ্চ করবেন
+## সবচেয়ে সহজ বাংলা গাইড: MavroFlow ব্যবহার ও নিজের SaaS বানানোর নিয়ম
 
-এই গাইডটি একদম সহজ ভাষায় লেখা—যাতে নন-টেকনিক্যাল উদ্যোক্তা ও ডেভেলপার উভয়েই ধাপে ধাপে **MavroFlow** ব্যবহার করে একটি পূর্ণাঙ্গ **মাল্টি-টেন্যান্ট No-Code AI Automation SaaS প্রোডাক্ট** তৈরি, পরীক্ষা ও প্রোডাকশনে লঞ্চ করতে পারেন।
+এটি একদম সহজ ভাষায় লেখা—কোনো টেকনিক্যাল জ্ঞান ছাড়াই **MavroFlow** ব্যবহার করতে, টেস্ট করতে ও নিজের **No-Code AI Automation SaaS** হিসেবে চালাতে নিচের ধাপগুলো অনুসরণ করুন।
 
-> **মনে রাখবেন:** MavroFlow কোনো কোড এডিটর বা শুধু একটি চ্যাটবট নয়। এটি এমন একটি SaaS প্ল্যাটফর্ম যেখানে যেকোনো সাধারণ ব্যবসায়ী, অনলাইন শপের মালিক, রেস্টুরেন্ট, এজেন্সি বা ফ্রিল্যান্সার কোনো কোডিং ছাড়াই নিজের AI এজেন্ট ও বিজনেস অটোমেশন তৈরি করতে পারবেন।
+### ১. এখনই ব্যবহার করুন (মাত্র ৩ ক্লিক, কোনো কোডিং নেই!)
+1. **https://mavroflow-frontend.vercel.app/signup** লিংকটি খুলুন।
+2. আপনার নাম, ইমেইল, পাসওয়ার্ড এবং **ব্যবসার নাম** (ঐচ্ছিক—লিখলে সাথে সাথে আপনার ওয়ার্কস্পেস তৈরি হয়ে যাবে!) দিন।
+3. ড্যাশবোর্ডে ঢুকে **"Start in 1 click"** কার্ড থেকে যেকোনো একটিতে ক্লিক করুন (*Order Collector*, *FAQ Helper*, বা *Social DM Reply*)।
+4. Step 3-এ নিজের ব্যবসার তথ্য লিখুন—চাইলে **Insert sample example** বাটনে ক্লিক করে নমুনা দেখে নিতে পারেন।
+5. Step 6-এ সহজ ভাষায় পুরো প্ল্যান রিভিউ করে **Mark Ready for Testing** বাটনে ক্লিক করুন। সবকিছু নিজে থেকেই সেভ হয়!
 
-### ধাপ ১: বর্তমানে কী তৈরি আছে (Phase 1) এবং পরের ধাপগুলো কী
-বর্তমানে এই প্রজেক্টে **Phase 1 (ভিত্তি / Foundation)** সম্পূর্ণভাবে কাজ করছে:
-- নিরাপদ অ্যাকাউন্ট তৈরি (Sign Up), লগইন (Sign In), লগআউট, পাসওয়ার্ড পরিবর্তন ও অটো টোকেন রিফ্রেশ (Argon2id + HttpOnly Cookie + Refresh Token rotation)।
-- **মাল্টি-টেন্যান্ট বিজনেস ওয়ার্কস্পেস** (প্রতিটি ব্যবসার ডেটা আলাদা ও নিরাপদ থাকে—একজন ইউজার অন্য কারো ডেটা কখনো দেখতে পারে না)।
-- ওয়ার্কস্পেস তৈরি, এডিট, সুইচ ও নিরাপদে ডিলিট করা (নাম টাইপ করে কনফার্ম করতে হয়)।
-- রিয়েল **Activity / Audit Log** (কোনো ফেক ডেটা নয়)।
-- লাইট, ডার্ক ও সিস্টেম থিম এবং **বাংলা ও ইংরেজি** ফন্ট সাপোর্টসহ রেসপন্সিভ UI এবং `/design-system` পেজ।
-- PostgreSQL-এর জন্য প্রস্তুত **Alembic মাইগ্রেশন** এবং **Row-Level Security (RLS)** পলিসি।
+> **সততার নোট:** বর্তমানে **Phase 2** চলছে। এখানে আপনি বাস্তব অ্যাকাউন্ট, প্রাইভেট ওয়ার্কস্পেস, ১২টি টেমপ্লেট, Guided Builder এবং Describe Mode ব্যবহার করতে পারবেন। অটোমেশন চালু করা ও টেস্ট সিমুলেটর আসবে **Phase 3–4**-এ, ওয়েবসাইট চ্যাট উইজেট **Phase 5**-এ, লোকাল AI (Ollama + PDF/CSV/Excel) **Phase 6**-এ, এবং Facebook/Instagram/WhatsApp/Email ইন্টিগ্রেশন **Phase 7–8**-এ। কোনো পেইড AI API বাধ্যতামূলক নয়।
 
-পূর্ণ SaaS প্রোডাক্ট হতে বাকি ধাপগুলো ([docs/ROADMAP.md](./docs/ROADMAP.md) অনুযায়ী একে একে তৈরি করতে হবে):
-1. **Phase 2:** Guided 8-Step Builder Wizard ও ১২টি রেডি অটোমেশন টেমপ্লেট।
-2. **Phase 3:** Custom Python Rule-based Execution Engine ও ঐচ্ছিক React Flow ভিজ্যুয়াল এডিটর।
-3. **Phase 4:** Interactive Test Simulator ও প্রি-পাবলিশ ভ্যালিডেশন।
-4. **Phase 5:** যেকোনো ওয়েবসাইটে বসানোর মতো কাস্টমাইজযোগ্য **Website Chat Widget**।
-5. **Phase 6:** **Ollama + pgvector (RAG)** লোকাল AI ও ডকুমেন্ট আপলোড (PDF/CSV/Excel/Website)—যাতে পেইড AI API ছাড়াই কাজ চলে।
-6. **Phase 7–8:** Integration Center (Facebook Messenger, Instagram, WhatsApp Business ও Email—অফিসিয়াল API/OAuth ও লোকাল সিমুলেটেড কানেকশন)।
-7. **Phase 9:** Analytics, টিম ইনভাইটেশন/রোল ম্যানেজমেন্ট, Usage Metering এবং Platform Owner Admin ড্যাশবোর্ড।
-8. **Phase 10:** সিকিউরিটি হার্ডেনিং, পারফরম্যান্স টেস্ট, ব্যাকআপ ও প্রোডাকশন রিলিজ।
+### ২. লাইভ প্রোডাকশন কীভাবে চলছে (বিনামূল্যের সহজ আর্কিটেকচার)
+- **ওয়েবসাইট (Frontend):** Vercel (`https://mavroflow-frontend.vercel.app`)
+- **API সার্ভার (Backend):** Vercel FastAPI (`https://mavroflow-backend.vercel.app`)
+- **ডাটাবেস (Database):** Neon Lakebase PostgreSQL (`FORCE Row-Level Security` চালু)
+- **সোর্স কোড:** GitHub (`https://github.com/rakibhasanshuvo712-hub/mavroflow-saas-maker`)
 
-### ধাপ ২: নিজের কম্পিউটারে প্রজেক্ট চালু করার নিয়ম
-**পদ্ধতি ক — Docker Compose (প্রোডাকশনের মতো PostgreSQL + Redis সহ, রেকমেন্ডেড):**
-1. Docker Desktop ইনস্টল ও চালু করুন।
-2. প্রজেক্ট ফোল্ডারে টার্মিনাল খুলে চালান:
+> **গুরুত্বপূর্ণ:** আপনার অস্থায়ী Claimable Neon ডাটাবেসটি স্থায়ী রাখতে **`2026-12-25`-এর আগে** একটি ফ্রি Neon অ্যাকাউন্টে **Claim** করে নিন। Claim করলে `DATABASE_URL` বদলে যাবে—তখন নতুন `DATABASE_URL` Vercel-এর `mavroflow-backend` প্রজেক্টে আপডেট করে দিলেই হবে।
+
+### ৩. নিজের কম্পিউটারে চালানোর সবচেয়ে সহজ নিয়ম
+- **Docker থাকলে:** `docker compose up --build` (এক কমান্ডেই PostgreSQL + Redis + Backend + Frontend চালু!)
+- **Docker না থাকলে:** উপরের **Option B** কমান্ডগুলো চালান (`backend/.env`-এ লোকাল SQLite স্বয়ংক্রিয়ভাবে কাজ করবে)।
+
+### ৪. কোড আপডেট, টেস্ট ও ডিপ্লয় করার সহজ চেকলিস্ট
+প্রতিবার নতুন কোনো ফিচার যোগ করার পর:
+1. **Backend টেস্ট:** `cd backend && uv run ruff check app tests && uv run pytest -v`
+2. **Frontend টেস্ট:** `cd frontend && npm run typecheck && npm run lint && npm run test && npm run build`
+3. **GitHub-এ পুশ:**
    ```bash
-   docker compose up --build
+   git add .
+   git commit -m "Describe your change"
+   git push origin main
    ```
-3. ব্রাউজারে খুলুন:
-   - ওয়েবসাইট (Frontend): `http://localhost:3000`
-   - API ডকুমেন্টেশন (Backend): `http://localhost:8000/docs`
-4. Phase 6-এ লোকাল AI (Ollama) চালু করতে চাইলে:
-   ```bash
-   docker compose --profile ai up --build
-   ```
+4. **Vercel ডিপ্লয়:**
+   - Backend: `cd backend && vercel --prod --yes`
+   - Frontend: `cd frontend && vercel --prod --yes`
+5. **লাইভ QA টেস্ট:** `cd backend && uv run python tests/qa_live_smoke.py`
 
-**পদ্ধতি খ — Docker ছাড়া সরাসরি লোকালে:**
-- **Backend চালু করতে:**
-  ```bash
-  cd backend
-  uv venv --python 3.12
-  uv pip install -e ".[dev]"
-  copy .env.example .env
-  uv run alembic upgrade head
-  uv run uvicorn app.main:app --reload --port 8000
-  ```
-- **Frontend চালু করতে (নতুন টার্মিনালে):**
-  ```bash
-  cd frontend
-  npm install
-  copy .env.example .env.local
-  npm run dev
-  ```
-> লোকাল মেশিনে PostgreSQL না থাকলে `backend/.env`-এ ডিফল্টভাবে `sqlite:///./mavroflow_dev.db` ব্যবহার হয়। কিন্তু **প্রোডাকশনে অবশ্যই PostgreSQL 16 + `pgvector`** ব্যবহার করবেন।
-
-### ধাপ ৩: পেইড AI API ছাড়াই SaaS চালানোর কৌশল
-SaaS খরচ কম রাখতে ও ছোট ব্যবসায়ীদের সাধ্যের মধ্যে রাখতে দুই মোডে প্রোডাক্ট অফার করুন:
-1. **Rule Mode (AI খরচ ০):** কিওয়ার্ড, মেনু, FAQ ও শর্তভিত্তিক (condition) অটোমেশন—কোনো AI মডেল বা সার্ভার GPU ছাড়াই দ্রুত চলে।
-2. **Local AI Mode (ওপেন-সোর্স AI):** নিজের সার্ভারে **Ollama** চালিয়ে ওপেন-সোর্স মডেল ও `pgvector` ব্যবহার করুন—কোনো বাইরের পেইড API বাধ্যতামূলক নয়।
-3. **ঐচ্ছিক Customer API Key (BYOK):** শুধু অ্যাডভান্সড কাস্টমাররা চাইলে নিজের AI প্রোভাইডার কী যোগ করতে পারবেন (কী সবসময় সার্ভারে এনক্রিপ্টেড থাকবে, ব্রাউজারে কখনো দেখাবে না এবং সম্মতি ছাড়া ডেটা বাইরে যাবে না)।
-
-### ধাপ ৪: GitHub-এ কোড পুশ করার নিয়ম
-প্রথমে একটি Git রিপোজিটরি চালু করে আপনার GitHub রিপোজিটরিতে পুশ করুন (`.env`, `.db`, `node_modules` ইত্যাদি `.gitignore`-এ বাদ দেওয়া আছে—তাই কোনো সিক্রেট GitHub-এ যাবে না):
-```bash
-git init
-git add .
-git commit -m "Phase 1: MavroFlow foundation, auth, workspaces, and design system"
-git branch -M main
-git remote add origin https://github.com/<আপনার-ইউজারনেম>/<রিপো-নাম>.git
-git push -u origin main
-```
-
-### ধাপ ৫: প্রোডাকশনে ডিপ্লয় করার নিয়ম (SaaS Launch)
-MavroFlow-এ **তিনটি অংশ** ডিপ্লয় করতে হয়: **PostgreSQL ডাটাবেস + FastAPI Backend + Next.js Frontend**।
-
-1. **PostgreSQL ডাটাবেস তৈরি করুন (যেমন Railway / Supabase / Neon / নিজের VPS):**
-   - `pgvector` এক্সটেনশন সমর্থিত PostgreSQL 16 নিন।
-   - একটি সাধারণ (non-superuser) অ্যাপ্লিকেশন ইউজার ব্যবহার করুন যাতে **PostgreSQL RLS পলিসি** সবসময় কার্যকর থাকে।
-2. **Backend (FastAPI) ডিপ্লয় করুন (যেমন Railway / Fly.io / Render / Docker VPS):**
-   - Root directory হিসেবে `backend/` অথবা [backend/Dockerfile](./backend/Dockerfile) ব্যবহার করুন।
-   - নিচের Environment Variable-গুলো সেট করুন:
-     - `ENVIRONMENT=production`
-     - `DATABASE_URL=postgresql+psycopg://USER:PASSWORD@HOST:5432/DBNAME`
-     - `SECRET_KEY=<কমপক্ষে ৩২+ অক্ষরের র‍্যান্ডম সিক্রেট কী>` (কখনোই `dev-only` বা `change-me` রাখবেন না—সার্ভার ইচ্ছে করেই চালু হতে দেবে না!)
-     - `COOKIE_SECURE=true`
-     - `CORS_ORIGINS=https://app.yourdomain.com`
-     - **গুরুত্বপূর্ণ (Cookie সেটিং):** Frontend ও Backend যদি একই মূল ডোমেইনের সাবডোমেইনে থাকে (যেমন `app.yourdomain.com` ও `api.yourdomain.com`), তাহলে `COOKIE_SAMESITE=lax` রাখুন। যদি সম্পূর্ণ আলাদা ডোমেইনে থাকে (যেমন `*.vercel.app` ও `*.up.railway.app`), তাহলে `COOKIE_SAMESITE=none` এবং `COOKIE_SECURE=true` সেট করুন।
-   - কন্টেইনার চালু হওয়ার সময় স্বয়ংক্রিয়ভাবে `alembic upgrade head` চলবে।
-   - ডিপ্লয়ের পর `https://api.yourdomain.com/api/v1/health/ready` চেক করে নিশ্চিত হন `"database": "connected"` দেখাচ্ছে।
-3. **Frontend (Next.js) ডিপ্লয় করুন (যেমন Vercel / Netlify / Railway / Docker VPS):**
-   - Root directory হিসেবে `frontend/` সিলেক্ট করুন।
-   - **বিল্ড করার আগেই** Environment Variable সেট করুন:
-     - `NEXT_PUBLIC_API_URL=https://api.yourdomain.com`
-   - Build command: `npm run build`, Start command: `npm run start`।
-4. **লঞ্চের পর প্রথম যাচাই (Smoke Checklist):**
-   - `/signup` দিয়ে নতুন অ্যাকাউন্ট তৈরি হয় কি না।
-   - `/dashboard`-এ **System Health: Ready (`postgresql`)** দেখাচ্ছে কি না।
-   - দুটি আলাদা অ্যাকাউন্ট খুলে যাচাই করুন যে একজনের ওয়ার্কস্পেস অন্যজন দেখতে পায় না।
-   - লগআউট করলে সঠিকভাবে হোম পেজে (`/`) ফিরে যায় কি না।
-
-### ধাপ ৬: SaaS প্রোডাক্ট হিসেবে ব্যবসা ও প্ল্যান সাজানোর পরামর্শ
-- **ফ্রি / স্টার্টার প্ল্যান:** সীমিত ওয়ার্কস্পেস ও Rule Mode অটোমেশন (খরচ খুব কম)।
-- **গ্রোথ / প্রো প্ল্যান:** Local AI Mode, Website Chat Widget, বেশি ডকুমেন্ট (RAG), Facebook/Instagram/WhatsApp ইন্টিগ্রেশন।
-- **এজেন্সি প্ল্যান:** একাধিক ক্লায়েন্ট ওয়ার্কস্পেস, টিম মেম্বার ও রোল ম্যানেজমেন্ট।
-- **গুরুত্বপূর্ণ নিয়ম:** Phase 9-এ **আসল পেমেন্ট গেটওয়ে** (যেমন Stripe / SSLCommerz / bKash ইত্যাদি) যুক্ত না করা পর্যন্ত কোনো ভুয়া পেমেন্ট স্ক্রিন চালু করবেন না।
-
-### ধাপ ৭: পরের ধাপ (Phase 2) শুরু করার নিয়ম
-প্রতিটি ফেজ শেষ করার সময় নিচের নিয়ম মেনে এগোন:
-1. কী তৈরি হবে তা আগে নির্ধারণ করুন (`docs/ROADMAP.md` দেখুন)।
-2. ডিপেন্ডেন্সি ঠিক করুন।
-3. ফিচার তৈরি করুন—কখনো ফেক বাটন বা অসম্পূর্ণ ডেমো রাখবেন না।
-4. টেস্ট চালান (`pytest`, `ruff`, `typecheck`, `lint`, `vitest`, `next build`)।
-5. ডকুমেন্টেশন আপডেট করুন ও ব্রাউজারে যাচাই করুন।
-
+### ৫. MavroFlow দিয়ে কীভাবে ব্যবসা / SaaS প্ল্যান করবেন
+- **Free / Starter প্ল্যান:** সীমিত ওয়ার্কস্পেস ও **Rule Mode** অটোমেশন (AI খরচ ০)।
+- **Growth / Pro প্ল্যান:** **Local AI Mode (Ollama + RAG)**, Website Chat Widget, এবং Messenger/Instagram/WhatsApp ইন্টিগ্রেশন।
+- **Agency প্ল্যান:** একাধিক ক্লায়েন্ট ওয়ার্কস্পেস, টিম মেম্বার ও রোল ম্যানেজমেন্ট।
+- **গুরুত্বপূর্ণ:** Phase 9-এ **আসল পেমেন্ট গেটওয়ে** (Stripe / SSLCommerz / bKash) যুক্ত না করা পর্যন্ত কোনো ফেক পেমেন্ট পেজ চালু করবেন না।
