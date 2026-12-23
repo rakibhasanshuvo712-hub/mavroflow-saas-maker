@@ -26,10 +26,29 @@ MavroFlow is a **web-based, multi-tenant, no-code AI automation and AI agent bui
 
 ## Easiest 3-Minute Start (Zero Coding!)
 
+```mermaid
+flowchart LR
+    A["1. Sign Up\n(+ business name)"] --> B["2. Tap 1-Click Starter\n(or describe in EN/বাংলা)"]
+    B --> C["3. Edit Plain Details\n(or insert sample)"]
+    C --> D["4. Click Step 6 Review\n& Save Auto-Draft"]
+```
+
 1. Open **https://mavroflow-frontend.vercel.app/signup**.
 2. Enter your name, email, password, **and optional business name** (this creates your private workspace in the same step!).
-3. On Home (`/dashboard`), tap any **Start in 1 click** card (*Order Collector*, *FAQ Helper*, or *Social DM Reply*) — or click **Insert sample example** in Step 3 to see how easy it is.
-4. Review your plain-language plan in **Step 6** and click **Mark Ready for Testing**. Everything auto-saves automatically.
+3. On Home (`/dashboard`), tap any **Start in 1 click** card (*Order Collector*, *FAQ Helper*, or *Social DM Reply*).
+4. In Step 3, add your real shop details — or tap **Insert sample example** to test in seconds.
+5. Click any step pill at the top to jump straight between steps, review your plain-language plan in **Step 6**, and click **Mark Ready for Testing**. Everything auto-saves automatically.
+
+### 1-Minute Cheat Sheet
+
+| I want to... | Go here |
+| --- | --- |
+| Try it right now | https://mavroflow-frontend.vercel.app/signup |
+| Browse all 12 ready-made ideas | https://mavroflow-frontend.vercel.app/templates |
+| Type what I want in English or বাংলা | https://mavroflow-frontend.vercel.app/automations/describe |
+| Check database health | https://mavroflow-backend.vercel.app/api/v1/health/ready |
+| View API documentation | https://mavroflow-backend.vercel.app/docs |
+| See colors, Bangla fonts & buttons | https://mavroflow-frontend.vercel.app/design-system |
 
 ---
 
@@ -103,11 +122,14 @@ cd backend && uv run python tests/qa_live_smoke.py
 এটি একদম সহজ ভাষায় লেখা—কোনো টেকনিক্যাল জ্ঞান ছাড়াই **MavroFlow** ব্যবহার করতে, টেস্ট করতে ও নিজের **No-Code AI Automation SaaS** হিসেবে চালাতে নিচের ধাপগুলো অনুসরণ করুন।
 
 ### ১. এখনই ব্যবহার করুন (মাত্র ৩ ক্লিক, কোনো কোডিং নেই!)
+```text
+১. সাইন আপ (+ ব্যবসার নাম) → ২. ১-ক্লিক স্টার্টার বাছাই → ৩. তথ্য লিখুন / নমুনা বসান → ৪. রিভিউ করে সেভ
+```
 1. **https://mavroflow-frontend.vercel.app/signup** লিংকটি খুলুন।
 2. আপনার নাম, ইমেইল, পাসওয়ার্ড এবং **ব্যবসার নাম** (ঐচ্ছিক—লিখলে সাথে সাথে আপনার ওয়ার্কস্পেস তৈরি হয়ে যাবে!) দিন।
 3. ড্যাশবোর্ডে ঢুকে **"Start in 1 click"** কার্ড থেকে যেকোনো একটিতে ক্লিক করুন (*Order Collector*, *FAQ Helper*, বা *Social DM Reply*)।
 4. Step 3-এ নিজের ব্যবসার তথ্য লিখুন—চাইলে **Insert sample example** বাটনে ক্লিক করে নমুনা দেখে নিতে পারেন।
-5. Step 6-এ সহজ ভাষায় পুরো প্ল্যান রিভিউ করে **Mark Ready for Testing** বাটনে ক্লিক করুন। সবকিছু নিজে থেকেই সেভ হয়!
+5. উপরের যেকোনো স্টেপ বাটনে ক্লিক করে সরাসরি সেই ধাপে যান, Step 6-এ সহজ ভাষায় পুরো প্ল্যান রিভিউ করে **Mark Ready for Testing** বাটনে ক্লিক করুন। সবকিছু নিজে থেকেই সেভ হয়!
 
 > **সততার নোট:** বর্তমানে **Phase 2** চলছে। এখানে আপনি বাস্তব অ্যাকাউন্ট, প্রাইভেট ওয়ার্কস্পেস, ১২টি টেমপ্লেট, Guided Builder এবং Describe Mode ব্যবহার করতে পারবেন। অটোমেশন চালু করা ও টেস্ট সিমুলেটর আসবে **Phase 3–4**-এ, ওয়েবসাইট চ্যাট উইজেট **Phase 5**-এ, লোকাল AI (Ollama + PDF/CSV/Excel) **Phase 6**-এ, এবং Facebook/Instagram/WhatsApp/Email ইন্টিগ্রেশন **Phase 7–8**-এ। কোনো পেইড AI API বাধ্যতামূলক নয়।
 

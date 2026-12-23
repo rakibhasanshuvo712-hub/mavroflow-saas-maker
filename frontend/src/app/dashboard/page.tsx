@@ -46,6 +46,7 @@ export default function DashboardPage() {
     user,
     activeWorkspace,
     workspaces,
+    workspacesReady,
     refreshWorkspaces,
     setActiveWorkspaceId,
     updateOnboarding,
@@ -328,7 +329,16 @@ export default function DashboardPage() {
           </CardContent>
         </Card>
 
-        {!activeWorkspace ? (
+        {!workspacesReady ? (
+          <div className="space-y-4">
+            <Skeleton className="h-36 w-full" />
+            <div className="grid gap-4 md:grid-cols-3">
+              <Skeleton className="h-32" />
+              <Skeleton className="h-32" />
+              <Skeleton className="h-32" />
+            </div>
+          </div>
+        ) : !activeWorkspace ? (
           <div className="space-y-4">
             <EmptyState
               icon={<Building2 className="h-6 w-6" aria-hidden="true" />}

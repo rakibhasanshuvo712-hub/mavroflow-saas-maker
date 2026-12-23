@@ -49,15 +49,19 @@ describe("MavroFlow Design System components", () => {
     expect(screen.getByText("Phase 1")).toBeInTheDocument();
   });
 
-  it("marks active step with aria-current", () => {
+  it("marks active step with aria-current and handles click navigation", async () => {
+    const onStepClick = vi.fn();
     render(
       <StepProgress
         steps={[{ label: "Goal" }, { label: "Channels" }, { label: "Test" }]}
         currentStep={2}
+        onStepClick={onStepClick}
       />
     );
     const active = screen.getByText("Channels").closest("li");
     expect(active).toHaveAttribute("aria-current", "step");
+    await userEvent.click(screen.getByRole("button", { name: /test/i }));
+    expect(onStepClick).toHaveBeenCalledWith(3);
   });
 
   it("toggles theme preference and updates documentElement class", async () => {

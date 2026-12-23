@@ -120,6 +120,10 @@ export default function LandingPage() {
                 Tell us what you want to automate. We will guide you through building it—with plain
                 language, clear examples, and zero coding required.
               </p>
+              <p className="text-sm sm:text-base text-muted-foreground">
+                আপনি কী অটোমেট করতে চান বলুন—সহজ বাংলা বা ইংরেজিতে ধাপে ধাপে তৈরি করুন, কোনো
+                কোডিং ছাড়াই।
+              </p>
 
               <div className="flex flex-wrap items-center gap-3 pt-2">
                 <Link href={user ? "/dashboard" : "/signup"}>
@@ -164,7 +168,7 @@ export default function LandingPage() {
               MavroFlow.
             </p>
           </div>
-          <div className="grid gap-4 md:grid-cols-3">
+          <div className="grid gap-4 sm:grid-cols-3">
             {[
               {
                 step: "1",
@@ -209,7 +213,7 @@ export default function LandingPage() {
                 See all 12 templates →
               </Link>
             </div>
-            <div className="grid gap-4 md:grid-cols-3">
+            <div className="grid gap-4 sm:grid-cols-3">
               {POPULAR_STARTERS.map((starter) => (
                 <Link
                   key={starter.templateKey}

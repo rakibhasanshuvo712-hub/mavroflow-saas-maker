@@ -12,6 +12,7 @@ interface AuthContextValue {
   workspaces: Workspace[];
   activeWorkspace: Workspace | null;
   loading: boolean;
+  workspacesReady: boolean;
   setActiveWorkspaceId: (workspaceId: string) => void;
   refreshSession: () => Promise<void>;
   refreshWorkspaces: () => Promise<Workspace[]>;
@@ -40,6 +41,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [workspaces, setWorkspaces] = React.useState<Workspace[]>([]);
   const [activeWorkspaceId, setActiveWsIdState] = React.useState<string | null>(null);
   const [loading, setLoading] = React.useState(true);
+  const [workspacesReady, setWorkspacesReady] = React.useState(false);
 
   const pickActiveWorkspace = React.useCallback((list: Workspace[], preferredId?: string | null) => {
     if (list.length === 0) {
@@ -58,6 +60,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const list = await api.listWorkspaces();
     setWorkspaces(list);
     pickActiveWorkspace(list);
+    setWorkspacesReady(true);
     return list;
   }, [pickActiveWorkspace]);
 
@@ -69,11 +72,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       const list = await api.listWorkspaces();
       setWorkspaces(list);
       pickActiveWorkspace(list);
+      setWorkspacesReady(true);
     } catch (err) {
       if (err instanceof ApiError && (err.status === 401 || err.status === 0)) {
         setUser(null);
         setWorkspaces([]);
         setActiveWsIdState(null);
+        setWorkspacesReady(false);
       }
     } finally {
       setLoading(false);
@@ -97,6 +102,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       const list = await api.listWorkspaces();
       setWorkspaces(list);
       pickActiveWorkspace(list);
+      setWorkspacesReady(true);
     },
     [pickActiveWorkspace, setPreference]
   );
@@ -109,6 +115,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       preferred_language: LanguageCode;
       business_name?: string;
     }) => {
+      setWorkspacesReady(false);
       const res = await api.register(payload);
       setUser(res.user);
       if (payload.business_name?.trim()) {
@@ -120,6 +127,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         setActiveWsIdState(null);
         window.localStorage.removeItem(ACTIVE_WS_KEY);
       }
+      setWorkspacesReady(true);
     },
     [pickActiveWorkspace]
   );
@@ -131,6 +139,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setUser(null);
       setWorkspaces([]);
       setActiveWsIdState(null);
+      setWorkspacesReady(false);
       window.localStorage.removeItem(ACTIVE_WS_KEY);
     }
   }, []);
@@ -169,6 +178,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         workspaces,
         activeWorkspace,
         loading,
+        workspacesReady,
         setActiveWorkspaceId,
         refreshSession,
         refreshWorkspaces,

@@ -60,6 +60,15 @@ const WIZARD_STEPS = [
   { label: "Review" },
 ];
 
+const STEP_TIPS: Record<number, string> = {
+  1: "Simple tip: Pick the main job you want help with. You can change it anytime.",
+  2: "Simple tip: Choose where customers message you—connections happen later when you're ready.",
+  3: "Simple tip: Write in everyday words, or tap “Insert sample example” to try it fast.",
+  4: "Simple tip: Check only the things you want your assistant to do.",
+  5: "Simple tip: Pick how friendly you want replies to sound and choose English, Bangla, or both.",
+  6: "Simple tip: Read the numbered summary below. Tap any step pill above or Edit button to tweak it.",
+};
+
 interface DraftSnapshot {
   name: string;
   goal: GoalKey;
@@ -351,30 +360,16 @@ export default function GuidedBuilderPage() {
         {notice ? <Alert variant="success">{notice}</Alert> : null}
         {error ? <Alert variant="danger">{error}</Alert> : null}
 
-        {/* Step Navigation */}
+        {/* Step Navigation — click any step directly */}
         <Card>
-          <CardContent className="pt-5 space-y-3">
+          <CardContent className="pt-5 space-y-2.5">
             <StepProgress
               steps={WIZARD_STEPS}
               currentStep={step}
+              onStepClick={(next) => void goToStep(next)}
               className="sm:grid-cols-3 xl:grid-cols-6"
             />
-            <div className="flex flex-wrap gap-1.5">
-              {WIZARD_STEPS.map((s, idx) => (
-                <button
-                  key={s.label}
-                  type="button"
-                  onClick={() => void goToStep(idx + 1)}
-                  className={`rounded-lg px-2.5 py-1 text-xs font-medium cursor-pointer transition-colors ${
-                    step === idx + 1
-                      ? "bg-primary/10 text-primary"
-                      : "text-muted-foreground hover:bg-surface-muted hover:text-foreground"
-                  }`}
-                >
-                  Jump to {idx + 1}. {s.label}
-                </button>
-              ))}
-            </div>
+            <p className="text-xs text-muted-foreground">{STEP_TIPS[step]}</p>
           </CardContent>
         </Card>
 
