@@ -1,7 +1,7 @@
 # MavroFlow — QA Test Report (Phases 1 & 2)
 
 **Date:** 2026-12-23  
-**Commit Tested:** `7431767` (`main`)  
+**Commit Tested:** `7cad92b` (`main`) — includes simplicity polish pass  
 **Environments Verified:** Local automated suite + Live Vercel Production (`https://mavroflow-frontend.vercel.app` & `https://mavroflow-backend.vercel.app`) + Neon Lakebase PostgreSQL (`aws-ap-southeast-1`, `FORCE RLS` enabled).
 
 ## Summary
@@ -45,11 +45,15 @@
 7. Settings (`/settings`) Dark ↔ Light theme toggle persists cleanly.
 8. Sign out (`POST /api/v1/auth/logout` → `200`) redirects cleanly to `/`.
 
-## Minor Non-Blocking Polish Backlog (For Next Iteration)
+## UX Polish Verification (Commit `7cad92b` — All Resolved)
 
-1. Brief empty-workspace flash on `/dashboard` immediately after signup while `GET /api/v1/workspaces` resolves (can add a tiny `workspacesLoading` skeleton).
-2. Builder top card shows both the 6-step progress pills and a second row of `Jump to 1..6` buttons (can make the progress pills themselves clickable in a future cleanup).
-3. In narrower embedded viewports, the landing page's *Popular ready-made ideas* cards can tighten grid breakpoint alignment.
+All three minor polish observations from the previous QA pass have been **fixed and re-verified live** on `https://mavroflow-frontend.vercel.app`:
+
+1. **No empty-workspace flash** — `workspacesReady` guard renders calm skeletons until `listWorkspaces()` completes (`"Final QA Shop"` rendered immediately after signup).
+2. **Directly clickable step pills** — Removed the redundant second `Jump to 1..6` row; clicking the `StepProgress` buttons directly navigates smoothly and updates the contextual `Simple tip:` line.
+3. **Landing symmetry & Bangla hero** — Added the Bangla subtitle directly under the hero promise and verified both *"How it works in 3 tiny steps"* and *"Popular ready-made ideas"* render as clean 3-column rows.
+
+Re-run results: `tsc --noEmit` (0 errors), `eslint .` (0 errors/warnings), `vitest run` (6/6 passed), `next build` (12 routes clean), `qa_live_smoke.py` (**40/40 passed**), and live browser QA (**5/5 passed**, 0 console/API errors).
 
 ## Test Data Hygiene
 
