@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Alert } from "@/components/ui/feedback";
 import { Input, Label } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-field";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -92,9 +93,8 @@ export default function LoginPage() {
 
                 <div className="space-y-1.5">
                   <Label htmlFor="login-password">Password</Label>
-                  <Input
+                  <PasswordInput
                     id="login-password"
-                    type="password"
                     autoComplete="current-password"
                     placeholder="Enter your password"
                     value={password}

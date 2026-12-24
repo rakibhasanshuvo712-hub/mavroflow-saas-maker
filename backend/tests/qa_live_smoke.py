@@ -56,11 +56,25 @@ def run_qa() -> None:
     c_a = httpx.Client(base_url=base_url, timeout=30.0)
     c_b = httpx.Client(base_url=base_url, timeout=30.0)
     try:
-        # 1. Health & security headers
+        # 1. Health, security headers, HSTS & timing
         r = c_a.get("/api/v1/health")
         check("health liveness", r.status_code == 200 and r.json()["phase"] == 2)
         check("security header nosniff", r.headers.get("x-content-type-options") == "nosniff")
         check("security header frame DENY", r.headers.get("x-frame-options") == "DENY")
+        check(
+            "security header referrer-policy",
+            r.headers.get("referrer-policy") == "strict-origin-when-cross-origin",
+        )
+        check(
+            "security header permissions-policy",
+            "camera=()" in r.headers.get("permissions-policy", ""),
+        )
+        check("timing header X-Process-Time-Ms", "x-process-time-ms" in r.headers)
+        if base_url.startswith("https://"):
+            check(
+                "backend HSTS header",
+                "max-age=31536000" in r.headers.get("strict-transport-security", ""),
+            )
 
         r_ready = c_a.get("/api/v1/health/ready")
         check(
@@ -85,9 +99,16 @@ def run_qa() -> None:
             and r_cors.headers.get("access-control-allow-credentials") == "true",
         )
 
-        # 3. 12 templates catalog + search/filter
-        r_tpl = c_a.get("/api/v1/templates")
+        # 3. 12 templates catalog + public cache + gzip + search/filter
+        r_tpl = c_a.get("/api/v1/templates", headers={"Accept-Encoding": "gzip"})
         check("12 templates returned", r_tpl.status_code == 200 and len(r_tpl.json()) == 12)
+        check("templates public cache-control", "public" in r_tpl.headers.get("cache-control", ""))
+        check("templates gzip enabled", r_tpl.headers.get("content-encoding") == "gzip")
+        check(
+            "templates server time < 2000ms",
+            float(r_tpl.headers.get("x-process-time-ms", "9999")) < 2000.0,
+            r_tpl.headers.get("x-process-time-ms", ""),
+        )
         r_tpl_sales = c_a.get("/api/v1/templates?goal=sales")
         check(
             "templates goal filter",
@@ -96,8 +117,10 @@ def run_qa() -> None:
             and all(t["goal"] == "sales" for t in r_tpl_sales.json()),
         )
 
-        # 4. Unauthenticated access rejected
-        check("unauthenticated /auth/me -> 401", c_a.get("/api/v1/auth/me").status_code == 401)
+        # 4. Unauthenticated access rejected & private no-store cache
+        r_me = c_a.get("/api/v1/auth/me")
+        check("unauthenticated /auth/me -> 401", r_me.status_code == 401)
+        check("private /auth/me cache-control no-store", r_me.headers.get("cache-control") == "no-store")
 
         # 5. 1-step signup WITH optional business_name auto-creates workspace (RLS test!)
         reg_a = c_a.post(
@@ -259,11 +282,19 @@ def run_qa() -> None:
         check("refresh after logout -> 401", c_a.post("/api/v1/auth/refresh").status_code == 401)
         check("logout B -> 200", c_b.post("/api/v1/auth/logout").status_code == 200)
 
-        # 12. Frontend production routes
+        # 12. Frontend production routes + security headers
         if base_url.startswith("https://"):
             for route in ("/", "/signup", "/login", "/dashboard", "/templates", "/automations", "/automations/new", "/automations/describe", "/design-system"):
                 rf = httpx.get(f"{frontend_origin}{route}", timeout=20.0)
                 check(f"frontend route {route} -> 200", rf.status_code == 200)
+                if route == "/":
+                    check("frontend X-Powered-By removed", "x-powered-by" not in rf.headers)
+                    check("frontend frame DENY", rf.headers.get("x-frame-options") == "DENY")
+                    check("frontend nosniff", rf.headers.get("x-content-type-options") == "nosniff")
+                    check(
+                        "frontend HSTS header",
+                        "max-age=31536000" in rf.headers.get("strict-transport-security", ""),
+                    )
     finally:
         c_a.close()
         c_b.close()

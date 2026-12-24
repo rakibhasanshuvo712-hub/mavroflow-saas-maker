@@ -6,6 +6,10 @@ import type { LanguageCode, ThemePreference, User, Workspace } from "@/lib/types
 import { useTheme } from "./theme-provider";
 
 const ACTIVE_WS_KEY = "mavroflow-active-workspace";
+// Non-sensitive UX hint so anonymous visitors on public pages skip wasted 401 calls.
+// Authorization is ALWAYS enforced server-side via HttpOnly session cookies.
+const SESSION_HINT_KEY = "mavroflow-has-session";
+const PUBLIC_PATHS = new Set(["/", "/design-system"]);
 
 interface AuthContextValue {
   user: User | null;
@@ -68,6 +72,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     try {
       const me = await api.getMe();
       setUser(me);
+      window.localStorage.setItem(SESSION_HINT_KEY, "1");
       setPreference(me.theme_preference);
       const list = await api.listWorkspaces();
       setWorkspaces(list);
@@ -79,6 +84,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         setWorkspaces([]);
         setActiveWsIdState(null);
         setWorkspacesReady(false);
+        window.localStorage.removeItem(SESSION_HINT_KEY);
       }
     } finally {
       setLoading(false);
@@ -86,6 +92,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [pickActiveWorkspace, setPreference]);
 
   React.useEffect(() => {
+    const pathname = typeof window !== "undefined" ? window.location.pathname : "";
+    const hasHint =
+      typeof window !== "undefined" && window.localStorage.getItem(SESSION_HINT_KEY) === "1";
+    if (!hasHint && PUBLIC_PATHS.has(pathname)) {
+      setLoading(false);
+      return;
+    }
     void refreshSession();
   }, [refreshSession]);
 
@@ -97,6 +110,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const login = React.useCallback(
     async (email: string, password: string) => {
       const res = await api.login({ email, password });
+      window.localStorage.setItem(SESSION_HINT_KEY, "1");
       setUser(res.user);
       setPreference(res.user.theme_preference);
       const list = await api.listWorkspaces();
@@ -117,6 +131,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }) => {
       setWorkspacesReady(false);
       const res = await api.register(payload);
+      window.localStorage.setItem(SESSION_HINT_KEY, "1");
       setUser(res.user);
       if (payload.business_name?.trim()) {
         const list = await api.listWorkspaces();
@@ -141,6 +156,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setActiveWsIdState(null);
       setWorkspacesReady(false);
       window.localStorage.removeItem(ACTIVE_WS_KEY);
+      window.localStorage.removeItem(SESSION_HINT_KEY);
     }
   }, []);
 

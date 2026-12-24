@@ -14,6 +14,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Alert } from "@/components/ui/feedback";
 import { Input, Label, Select } from "@/components/ui/input";
+import { PasswordChecklist, PasswordInput } from "@/components/ui/password-field";
 
 export default function SignupPage() {
   const router = useRouter();
@@ -156,19 +157,15 @@ export default function SignupPage() {
 
                 <div className="space-y-1.5">
                   <Label htmlFor="signup-password">Password</Label>
-                  <Input
+                  <PasswordInput
                     id="signup-password"
-                    type="password"
                     autoComplete="new-password"
-                    placeholder="At least 8 characters with letters & numbers"
+                    placeholder="Choose a strong, easy-to-remember password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     required
                   />
-                  <p className="text-xs text-muted-foreground">
-                    Tip: Mix a couple of words and numbers so it is easy to remember and hard to
-                    guess.
-                  </p>
+                  <PasswordChecklist password={password} />
                 </div>
 
                 <div className="space-y-1.5">

@@ -9,6 +9,7 @@ import {
   ArrowRight,
   Check,
   CheckCircle2,
+  Copy,
   Pencil,
   Redo2,
   Save,
@@ -103,6 +104,7 @@ export default function GuidedBuilderPage() {
   const [saveState, setSaveState] = React.useState<"idle" | "saving" | "saved" | "error">("idle");
   const [error, setError] = React.useState<string | null>(null);
   const [notice, setNotice] = React.useState<string | null>(null);
+  const [copiedSummary, setCopiedSummary] = React.useState(false);
   const [dirty, setDirty] = React.useState(false);
 
   const canEdit = Boolean(activeWorkspace && activeWorkspace.role !== "viewer");
@@ -795,7 +797,35 @@ export default function GuidedBuilderPage() {
           {step === 6 ? (
             <>
               <CardHeader>
-                <Badge variant="accent" className="w-fit">Step 6 of 6</Badge>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <Badge variant="accent" className="w-fit">Step 6 of 6</Badge>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={async () => {
+                      const text = `${draft.name}\n\n` + record.draft_summary.map((l, i) => `${i + 1}. ${l}`).join("\n");
+                      try {
+                        await navigator.clipboard.writeText(text);
+                        setCopiedSummary(true);
+                        window.setTimeout(() => setCopiedSummary(false), 2000);
+                      } catch {
+                        setNotice("Could not copy automatically—select the summary text below to copy.");
+                      }
+                    }}
+                  >
+                    {copiedSummary ? (
+                      <>
+                        <Check className="h-3.5 w-3.5 text-success" aria-hidden="true" />
+                        Copied summary
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                        Copy summary
+                      </>
+                    )}
+                  </Button>
+                </div>
                 <CardTitle>Review your automation in plain language</CardTitle>
                 <CardDescription>
                   Check every step below and jump back to edit anything. Nothing goes live until

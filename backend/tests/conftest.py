@@ -15,6 +15,13 @@ from app.db.session import build_engine, get_db
 from app.main import create_app
 
 
+@pytest.fixture(autouse=True)
+def _reset_rate_limit_buckets() -> None:
+    from app.core.rate_limit import reset_rate_limits
+
+    reset_rate_limits()
+
+
 @pytest.fixture()
 def test_settings(tmp_path: Path) -> Settings:
     db_file = tmp_path / "test_mavroflow.db"

@@ -109,6 +109,8 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<T
   return data as T;
 }
 
+let allTemplatesCache: TemplateSummary[] | null = null;
+
 export const api = {
   healthReady: () => request<HealthReadyResponse>("/health/ready", { skipRefresh: true }),
 
@@ -173,12 +175,20 @@ export const api = {
   updateOnboarding: (action: "complete" | "dismiss" | "reset") =>
     request<User>("/auth/onboarding", { method: "POST", body: { action } }),
 
-  listTemplates: (params?: { goal?: GoalKey; q?: string }) => {
+  listTemplates: async (params?: { goal?: GoalKey; q?: string }) => {
+    const isUnfiltered = !params?.goal && !params?.q?.trim();
+    if (isUnfiltered && allTemplatesCache) {
+      return allTemplatesCache;
+    }
     const qs = new URLSearchParams();
     if (params?.goal) qs.set("goal", params.goal);
     if (params?.q?.trim()) qs.set("q", params.q.trim());
     const suffix = qs.toString() ? `?${qs.toString()}` : "";
-    return request<TemplateSummary[]>(`/templates${suffix}`, { skipRefresh: true });
+    const data = await request<TemplateSummary[]>(`/templates${suffix}`, { skipRefresh: true });
+    if (isUnfiltered) {
+      allTemplatesCache = data;
+    }
+    return data;
   },
 
   getTemplate: (templateKey: string) =>

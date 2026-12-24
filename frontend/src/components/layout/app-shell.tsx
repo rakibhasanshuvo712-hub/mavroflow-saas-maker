@@ -245,6 +245,41 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {/* Mobile Drawer */}
       {menuOpen ? (
         <div className="border-b border-border bg-surface px-4 pb-4 pt-2 lg:hidden space-y-3">
+          {/* Mobile workspace quick switcher */}
+          <div className="rounded-xl border border-border bg-surface-muted/60 p-2.5 space-y-2">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                Workspace
+              </span>
+              <button
+                type="button"
+                onClick={() => {
+                  setMenuOpen(false);
+                  setCreateOpen(true);
+                }}
+                className="inline-flex items-center gap-1 text-xs font-semibold text-primary cursor-pointer"
+              >
+                <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                New
+              </button>
+            </div>
+            {workspaces.length > 0 ? (
+              <select
+                aria-label="Switch business workspace"
+                value={activeWorkspace?.id ?? ""}
+                onChange={(e) => setActiveWorkspaceId(e.target.value)}
+                className="h-10 w-full rounded-lg border border-border bg-surface px-2.5 text-sm font-medium text-foreground"
+              >
+                {workspaces.map((ws) => (
+                  <option key={ws.id} value={ws.id}>
+                    {ws.name} ({ROLE_LABELS[ws.role] ?? ws.role})
+                  </option>
+                ))}
+              </select>
+            ) : (
+              <p className="text-xs text-muted-foreground">No workspaces yet.</p>
+            )}
+          </div>
           <nav className="space-y-1" aria-label="Mobile navigation">
             {NAV_ITEMS.map((item) => {
               const Icon = item.icon;

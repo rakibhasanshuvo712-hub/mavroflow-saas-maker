@@ -7,6 +7,7 @@ import { Alert, Badge } from "@/components/ui/feedback";
 import { StepProgress } from "@/components/ui/patterns";
 import { ThemeProvider } from "@/components/providers/theme-provider";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
+import { PasswordChecklist, PasswordInput } from "@/components/ui/password-field";
 import { formatRelativeDate } from "@/lib/utils";
 import {
   CAPABILITY_OPTIONS,
@@ -106,5 +107,29 @@ describe("MavroFlow Design System components", () => {
     expect(SAMPLE_BUSINESS_INFO.business_description.toLowerCase()).toContain("sample");
     expect(SAMPLE_BUSINESS_INFO.faqs.length).toBeGreaterThan(10);
     expect(STATUS_META.ready_for_testing.label).toBe("Ready for Testing");
+  });
+
+  it("toggles password visibility and tracks live password requirements", async () => {
+    const Wrapper = () => {
+      const [val, setVal] = React.useState("abc");
+      return (
+        <>
+          <PasswordInput
+            aria-label="Password"
+            value={val}
+            onChange={(e) => setVal(e.target.value)}
+          />
+          <PasswordChecklist password={val} />
+        </>
+      );
+    };
+    render(<Wrapper />);
+    const input = screen.getByLabelText("Password");
+    expect(input).toHaveAttribute("type", "password");
+    await userEvent.click(screen.getByRole("button", { name: /show password/i }));
+    expect(input).toHaveAttribute("type", "text");
+    await userEvent.type(input, "def123");
+    expect(screen.getByText(/at least 8 characters/i)).toHaveClass("text-success");
+    expect(screen.getByText(/at least one number/i)).toHaveClass("text-success");
   });
 });

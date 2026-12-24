@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session
 
 from app.api.deps import get_current_user, get_optional_current_user
 from app.core.config import Settings, get_settings
+from app.core.rate_limit import check_rate_limit
 from app.core.security import clear_auth_cookies, set_auth_cookies
 from app.db.session import get_db
 from app.models.user import User
@@ -33,6 +34,7 @@ def register(
     db: Session = Depends(get_db),
     settings: Settings = Depends(get_settings),
 ) -> AuthResponse:
+    check_rate_limit(request, bucket="auth_register", max_requests=10, window_seconds=300)
     user, access_token, raw_refresh, expires_in = auth_service.register_user(
         db,
         payload=payload,
@@ -57,6 +59,7 @@ def login(
     db: Session = Depends(get_db),
     settings: Settings = Depends(get_settings),
 ) -> AuthResponse:
+    check_rate_limit(request, bucket="auth_login", max_requests=15, window_seconds=300)
     user, access_token, raw_refresh, expires_in = auth_service.authenticate_user(
         db,
         payload=payload,
@@ -150,6 +153,7 @@ def change_password(
     settings: Settings = Depends(get_settings),
     current_user: User = Depends(get_current_user),
 ) -> MessageResponse:
+    check_rate_limit(request, bucket="auth_password", max_requests=8, window_seconds=300)
     access_token, raw_refresh, _expires_in = auth_service.change_user_password(
         db,
         user=current_user,

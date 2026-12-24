@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Alert } from "@/components/ui/feedback";
 import { Input, Label, Select } from "@/components/ui/input";
+import { PasswordChecklist, PasswordInput } from "@/components/ui/password-field";
 
 export default function SettingsPage() {
   const { user, updateProfile, updateOnboarding } = useAuth();
@@ -217,9 +218,8 @@ export default function SettingsPage() {
 
               <div className="space-y-1.5">
                 <Label htmlFor="current-password">Current password</Label>
-                <Input
+                <PasswordInput
                   id="current-password"
-                  type="password"
                   autoComplete="current-password"
                   value={currentPassword}
                   onChange={(e) => setCurrentPassword(e.target.value)}
@@ -229,15 +229,15 @@ export default function SettingsPage() {
 
               <div className="space-y-1.5">
                 <Label htmlFor="new-password">New password</Label>
-                <Input
+                <PasswordInput
                   id="new-password"
-                  type="password"
                   autoComplete="new-password"
-                  placeholder="At least 8 characters with letters & numbers"
+                  placeholder="Choose a new password"
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
                   required
                 />
+                <PasswordChecklist password={newPassword} />
               </div>
 
               <Button type="submit" variant="secondary" loading={passwordSaving}>
