@@ -73,12 +73,26 @@ All workspace routes derive identity strictly from the authenticated user and ve
 | `POST` | `/{automation_id}/duplicate` | Member+ | none | `201` | Duplicates draft as a fresh draft at `revision: 1`. |
 | `DELETE` | `/{automation_id}` | Owner or Admin | none | `200` | Deletes draft and logs audit event. |
 
-## 4. Planned Endpoints (NOT Implemented Yet)
+## 4. Implemented Endpoints — Phases 3 & 4
+
+| Method | Path | Auth & Role | Description |
+| --- | --- | --- | --- |
+| `POST` | `/api/v1/workspaces/{id}/automations/{aid}/validate` | Member+ | Runs static schema/graph/loop/safety validator matching `workflow.schema.json`. |
+| `POST` | `/api/v1/workspaces/{id}/automations/{aid}/versions` | Member+ | Validates & creates an immutable `automation_versions` snapshot (`is_live_published: false`). |
+| `GET` | `/api/v1/workspaces/{id}/automations/{aid}/versions` | Member+ | Lists saved version history. |
+| `POST` | `/api/v1/workspaces/{id}/automations/{aid}/pause` | Member+ | Pauses automation (blocks non-simulation runs). |
+| `POST` | `/api/v1/workspaces/{id}/automations/{aid}/resume` | Member+ | Resumes paused automation. |
+| `POST` | `/api/v1/workspaces/{id}/automations/{aid}/runs` | Member+ | Executes Rule Mode run synchronously with tenant-scoped `dedupe_key` idempotency. |
+| `GET` | `/api/v1/workspaces/{id}/automations/{aid}/runs` | Member+ | Lists recent execution & simulation runs. |
+| `GET` | `/api/v1/workspaces/{id}/automations/{aid}/runs/{rid}` | Member+ | Full run details + ordered `workflow_step_logs`. |
+| `POST` | `/api/v1/workspaces/{id}/automations/{aid}/simulate` | Member+ | Step 7 safe sandbox chat returning `reply`, `what_happened`, `why_it_happened`, `what_happens_next`, `missing_configuration`, and `validation`. |
+| `GET` | `/api/v1/workspaces/{id}/leads` | Member+ | Lists captured leads (badged `is_simulation`). |
+| `GET` | `/api/v1/workspaces/{id}/orders` | Member+ | Lists captured orders (badged `is_simulation`). |
+
+## 5. Planned Endpoints (NOT Implemented Yet)
 
 | Phase | Prefix | Purpose |
 | --- | --- | --- |
-| Phase 3 | `/api/v1/workspaces/{id}/automations/{aid}/versions`, `/runs` | Immutable publishing, custom execution engine, run history & logs. |
-| Phase 4 | `/api/v1/workspaces/{id}/automations/{aid}/validate`, `/simulate` | Static schema/permission checks & interactive sandbox simulation. |
 | Phase 5 | `/api/v1/workspaces/{id}/widgets`, `/public/widget/{key}` | Website chatbot configuration, branding, public chat WebSocket/REST. |
 | Phase 6 | `/api/v1/ai/health`, `/api/v1/workspaces/{id}/knowledge` | Ollama model discovery, document ingestion, pgvector RAG search. |
 | Phase 7 | `/api/v1/workspaces/{id}/integrations`, `/webhooks/meta` | Integration Center, Meta OAuth/webhooks (Messenger & Instagram), simulated adapters. |

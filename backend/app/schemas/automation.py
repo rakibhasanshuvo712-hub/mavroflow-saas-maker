@@ -155,6 +155,7 @@ class AutomationResponse(BaseModel):
     missing_items: list[str]
     is_complete_for_testing: bool
     revision: int
+    active_version_id: uuid.UUID | None = None
     is_demo: bool
     created_at: datetime
     updated_at: datetime

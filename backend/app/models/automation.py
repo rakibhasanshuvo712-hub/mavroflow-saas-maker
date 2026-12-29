@@ -55,6 +55,7 @@ class Automation(Base):
         Index("ix_automations_created_by_user_id", "created_by_user_id"),
         Index("ix_automations_workspace_updated_at", "workspace_id", "updated_at"),
         Index("ix_automations_workspace_status", "workspace_id", "status"),
+        Index("ix_automations_active_version_id", "active_version_id"),
     )
 
     id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid7)
@@ -79,6 +80,16 @@ class Automation(Base):
     draft_summary: Mapped[list[str]] = mapped_column(JSON_TYPE, nullable=False, default=list)
     workflow_draft: Mapped[dict[str, Any]] = mapped_column(JSON_TYPE, nullable=False, default=dict)
     revision: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
+    active_version_id: Mapped[uuid.UUID | None] = mapped_column(
+        Uuid,
+        ForeignKey(
+            "automation_versions.id",
+            ondelete="SET NULL",
+            use_alter=True,
+            name="fk_automations_active_version_id_automation_versions",
+        ),
+        nullable=True,
+    )
     is_demo: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, default=_utcnow

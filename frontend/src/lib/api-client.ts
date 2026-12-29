@@ -3,6 +3,7 @@ import type {
   ApiErrorDetail,
   AuthResponse,
   Automation,
+  AutomationVersion,
   BusinessInfo,
   CapabilityKey,
   ChannelKey,
@@ -11,11 +12,17 @@ import type {
   GoalKey,
   HealthReadyResponse,
   LanguageCode,
+  LeadRecord,
+  OrderRecord,
   Personality,
+  SimulateResponse,
   TemplateDetail,
   TemplateSummary,
   ThemePreference,
   User,
+  WorkflowRunDetail,
+  WorkflowRunSummary,
+  WorkflowValidationResponse,
   Workspace,
 } from "./types";
 
@@ -261,4 +268,80 @@ export const api = {
     request<{ message: string }>(`/workspaces/${workspaceId}/automations/${automationId}`, {
       method: "DELETE",
     }),
+
+  validateAutomation: (workspaceId: string, automationId: string) =>
+    request<WorkflowValidationResponse>(
+      `/workspaces/${workspaceId}/automations/${automationId}/validate`,
+      { method: "POST" }
+    ),
+
+  saveVersion: (workspaceId: string, automationId: string, change_summary: string) =>
+    request<AutomationVersion>(
+      `/workspaces/${workspaceId}/automations/${automationId}/versions`,
+      { method: "POST", body: { change_summary } }
+    ),
+
+  listVersions: (workspaceId: string, automationId: string) =>
+    request<AutomationVersion[]>(
+      `/workspaces/${workspaceId}/automations/${automationId}/versions`
+    ),
+
+  pauseAutomation: (workspaceId: string, automationId: string) =>
+    request<Automation>(`/workspaces/${workspaceId}/automations/${automationId}/pause`, {
+      method: "POST",
+    }),
+
+  resumeAutomation: (workspaceId: string, automationId: string) =>
+    request<Automation>(`/workspaces/${workspaceId}/automations/${automationId}/resume`, {
+      method: "POST",
+    }),
+
+  executeRun: (
+    workspaceId: string,
+    automationId: string,
+    payload: {
+      message: string;
+      channel?: string;
+      dedupe_key?: string;
+      is_simulation?: boolean;
+      conversation_state?: Record<string, unknown>;
+    }
+  ) =>
+    request<WorkflowRunDetail>(`/workspaces/${workspaceId}/automations/${automationId}/runs`, {
+      method: "POST",
+      body: payload,
+    }),
+
+  listRuns: (workspaceId: string, automationId: string, limit = 20) =>
+    request<WorkflowRunSummary[]>(
+      `/workspaces/${workspaceId}/automations/${automationId}/runs?limit=${limit}`
+    ),
+
+  getRunDetail: (workspaceId: string, automationId: string, runId: string) =>
+    request<WorkflowRunDetail>(
+      `/workspaces/${workspaceId}/automations/${automationId}/runs/${runId}`
+    ),
+
+  simulateAutomation: (
+    workspaceId: string,
+    automationId: string,
+    payload: {
+      message: string;
+      channel?: string;
+      customer_name?: string;
+      customer_type?: "new" | "returning";
+      conversation_state?: Record<string, unknown>;
+      order_code?: string;
+    }
+  ) =>
+    request<SimulateResponse>(`/workspaces/${workspaceId}/automations/${automationId}/simulate`, {
+      method: "POST",
+      body: payload,
+    }),
+
+  listLeads: (workspaceId: string, limit = 30) =>
+    request<LeadRecord[]>(`/workspaces/${workspaceId}/leads?limit=${limit}`),
+
+  listOrders: (workspaceId: string, limit = 30) =>
+    request<OrderRecord[]>(`/workspaces/${workspaceId}/orders?limit=${limit}`),
 };

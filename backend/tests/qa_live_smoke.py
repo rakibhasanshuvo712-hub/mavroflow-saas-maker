@@ -28,7 +28,8 @@ def _cleanup_neon(emails: tuple[str, str], workspace_names: tuple[str, ...]) -> 
         for ws_name in workspace_names:
             con.execute("DELETE FROM workspaces WHERE name = %s", (ws_name,))
         con.execute(
-            "DELETE FROM audit_logs WHERE actor_user_id IN (SELECT id FROM users WHERE email = ANY(%s))",
+            "DELETE FROM audit_logs WHERE actor_user_id IN "
+            "(SELECT id FROM users WHERE email = ANY(%s))",
             (list(emails),),
         )
         con.execute("DELETE FROM users WHERE email = ANY(%s)", (list(emails),))
@@ -58,7 +59,7 @@ def run_qa() -> None:
     try:
         # 1. Health, security headers, HSTS & timing
         r = c_a.get("/api/v1/health")
-        check("health liveness", r.status_code == 200 and r.json()["phase"] == 2)
+        check("health liveness", r.status_code == 200 and r.json()["phase"] == 4)
         check("security header nosniff", r.headers.get("x-content-type-options") == "nosniff")
         check("security header frame DENY", r.headers.get("x-frame-options") == "DENY")
         check(
@@ -120,7 +121,10 @@ def run_qa() -> None:
         # 4. Unauthenticated access rejected & private no-store cache
         r_me = c_a.get("/api/v1/auth/me")
         check("unauthenticated /auth/me -> 401", r_me.status_code == 401)
-        check("private /auth/me cache-control no-store", r_me.headers.get("cache-control") == "no-store")
+        check(
+            "private /auth/me cache-control no-store",
+            r_me.headers.get("cache-control") == "no-store",
+        )
 
         # 5. 1-step signup WITH optional business_name auto-creates workspace (RLS test!)
         reg_a = c_a.post(
@@ -248,6 +252,80 @@ def run_qa() -> None:
             ready.status_code == 200 and ready.json()["status"] == "ready_for_testing",
         )
 
+        # 10b. Phase 3 & 4: Validate, simulate FAQ/order, save version, idempotency, pause/resume
+        val = c_a.post(f"/api/v1/workspaces/{ws_id_a}/automations/{auto_id}/validate")
+        check(
+            "Phase 4 validate passes safely",
+            val.status_code == 200
+            and val.json()["valid"] is True
+            and val.json()["can_save_version"] is True
+            and val.json()["can_live_publish"] is False,
+        )
+        sim_faq = c_a.post(
+            f"/api/v1/workspaces/{ws_id_a}/automations/{auto_id}/simulate",
+            json={"message": "What are your opening hours?"},
+        )
+        check(
+            "Phase 4 simulate FAQ returns grounded reply",
+            sim_faq.status_code == 200
+            and sim_faq.json()["knowledge_hit"] is True
+            and "9-8" in sim_faq.json()["reply"],
+        )
+        sim_unknown = c_a.post(
+            f"/api/v1/workspaces/{ws_id_a}/automations/{auto_id}/simulate",
+            json={"message": "Do you fly rockets to Jupiter?"},
+        )
+        check(
+            "Phase 4 unknown question escalates cleanly",
+            sim_unknown.status_code == 200 and sim_unknown.json()["status"] == "escalated",
+        )
+        ver = c_a.post(
+            f"/api/v1/workspaces/{ws_id_a}/automations/{auto_id}/versions",
+            json={"change_summary": "QA verified v1"},
+        )
+        check(
+            "Phase 3 save version v1 (not live)",
+            ver.status_code == 201
+            and ver.json()["version_number"] == 1
+            and ver.json()["is_live_published"] is False,
+        )
+        r1 = c_a.post(
+            f"/api/v1/workspaces/{ws_id_a}/automations/{auto_id}/runs",
+            json={"message": "Open?", "dedupe_key": f"qa-{run_id}", "is_simulation": False},
+        )
+        r2 = c_a.post(
+            f"/api/v1/workspaces/{ws_id_a}/automations/{auto_id}/runs",
+            json={"message": "Open?", "dedupe_key": f"qa-{run_id}", "is_simulation": False},
+        )
+        check(
+            "Phase 3 dedupe_key idempotency",
+            r1.status_code == 201 and r2.status_code == 201 and r1.json()["id"] == r2.json()["id"],
+        )
+        p_res = c_a.post(f"/api/v1/workspaces/{ws_id_a}/automations/{auto_id}/pause")
+        check(
+            "Phase 3 pause automation",
+            p_res.status_code == 200 and p_res.json()["status"] == "paused",
+        )
+        blk = c_a.post(
+            f"/api/v1/workspaces/{ws_id_a}/automations/{auto_id}/runs",
+            json={"message": "hi", "is_simulation": False},
+        )
+        check("Phase 3 paused blocks non-sim run -> 409", blk.status_code == 409)
+        r_res = c_a.post(f"/api/v1/workspaces/{ws_id_a}/automations/{auto_id}/resume")
+        check("Phase 3 resume automation", r_res.status_code == 200)
+        check(
+            "cross-tenant simulate -> 404",
+            c_b.post(
+                f"/api/v1/workspaces/{ws_id_a}/automations/{auto_id}/simulate",
+                json={"message": "probe"},
+            ).status_code
+            == 404,
+        )
+        check(
+            "cross-tenant orders -> 404",
+            c_b.get(f"/api/v1/workspaces/{ws_id_a}/orders").status_code == 404,
+        )
+
         dup = c_a.post(f"/api/v1/workspaces/{ws_id_a}/automations/{auto_id}/duplicate")
         check("duplicate draft -> 201", dup.status_code == 201 and dup.json()["status"] == "draft")
         check(
@@ -261,7 +339,10 @@ def run_qa() -> None:
         check("onboarding complete", ob.status_code == 200 and ob.json()["onboarding_completed_at"])
 
         act = c_a.get(f"/api/v1/workspaces/{ws_id_a}/activity")
-        check("workspace audit activity non-empty", act.status_code == 200 and act.json()["total"] >= 3)
+        check(
+            "workspace audit activity non-empty",
+            act.status_code == 200 and act.json()["total"] >= 3,
+        )
 
         check(
             "cross-tenant delete automation -> 404",
@@ -284,7 +365,18 @@ def run_qa() -> None:
 
         # 12. Frontend production routes + security headers
         if base_url.startswith("https://"):
-            for route in ("/", "/signup", "/login", "/dashboard", "/templates", "/automations", "/automations/new", "/automations/describe", "/design-system"):
+            routes = (
+                "/",
+                "/signup",
+                "/login",
+                "/dashboard",
+                "/templates",
+                "/automations",
+                "/automations/new",
+                "/automations/describe",
+                "/design-system",
+            )
+            for route in routes:
                 rf = httpx.get(f"{frontend_origin}{route}", timeout=20.0)
                 check(f"frontend route {route} -> 200", rf.status_code == 200)
                 if route == "/":

@@ -147,6 +147,7 @@ def _to_response(row: Automation) -> AutomationResponse:
         missing_items=missing,
         is_complete_for_testing=len(missing) == 0,
         revision=row.revision,
+        active_version_id=row.active_version_id,
         is_demo=row.is_demo,
         created_at=row.created_at,
         updated_at=row.updated_at,

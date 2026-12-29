@@ -10,7 +10,9 @@ import {
   Check,
   CheckCircle2,
   Copy,
+  Pause,
   Pencil,
+  Play,
   Redo2,
   Save,
   ShieldCheck,
@@ -18,6 +20,8 @@ import {
   Undo2,
 } from "lucide-react";
 import { AppShell } from "@/components/layout/app-shell";
+import { TestSimulator } from "@/components/builder/test-simulator";
+import { VersionsAndRunsPanel } from "@/components/builder/versions-and-runs";
 import { useAuth } from "@/components/providers/auth-provider";
 import { api, ApiError } from "@/lib/api-client";
 import {
@@ -59,6 +63,7 @@ const WIZARD_STEPS = [
   { label: "Capabilities" },
   { label: "Personality" },
   { label: "Review" },
+  { label: "Test" },
 ];
 
 const STEP_TIPS: Record<number, string> = {
@@ -67,7 +72,8 @@ const STEP_TIPS: Record<number, string> = {
   3: "Simple tip: Write in everyday words, or tap “Insert sample example” to try it fast.",
   4: "Simple tip: Check only the things you want your assistant to do.",
   5: "Simple tip: Pick how friendly you want replies to sound and choose English, Bangla, or both.",
-  6: "Simple tip: Read the numbered summary below. Tap any step pill above or Edit button to tweak it.",
+  6: "Simple tip: Read the numbered summary below, then tap Save & Test to try chatting safely.",
+  7: "Simple tip: Try sample buttons or type your own message—see what happened, why, and what comes next.",
 };
 
 interface DraftSnapshot {
@@ -106,6 +112,8 @@ export default function GuidedBuilderPage() {
   const [notice, setNotice] = React.useState<string | null>(null);
   const [copiedSummary, setCopiedSummary] = React.useState(false);
   const [dirty, setDirty] = React.useState(false);
+  const [historyRefresh, setHistoryRefresh] = React.useState(0);
+  const [togglingPause, setTogglingPause] = React.useState(false);
 
   const canEdit = Boolean(activeWorkspace && activeWorkspace.role !== "viewer");
 
@@ -120,7 +128,13 @@ export default function GuidedBuilderPage() {
         if (!active) return;
         setRecord(res);
         setDraft(toSnapshot(res));
-        setStep(Math.min(Math.max(res.draft_step, 1), 6));
+        const requestedStep =
+          typeof window !== "undefined"
+            ? Number(new URLSearchParams(window.location.search).get("step") || "0")
+            : 0;
+        const initialStep =
+          requestedStep >= 1 && requestedStep <= 7 ? requestedStep : res.draft_step;
+        setStep(Math.min(Math.max(initialStep, 1), 7));
         setHistory([]);
         setFuture([]);
         setDirty(false);
@@ -199,7 +213,7 @@ export default function GuidedBuilderPage() {
         setDirty(false);
         setSaveState("saved");
         if (options?.markReady) {
-          setNotice("Saved and marked Ready for Testing! Interactive simulation arrives in Phase 4.");
+          setNotice("Saved and marked Ready for Testing! Try Step 7 below to test sample chats.");
         }
       } catch (err) {
         setSaveState("error");
@@ -223,7 +237,7 @@ export default function GuidedBuilderPage() {
   }, [dirty, draft, step, canEdit, persistDraft]);
 
   const goToStep = async (nextStep: number) => {
-    const clamped = Math.min(Math.max(nextStep, 1), 6);
+    const clamped = Math.min(Math.max(nextStep, 1), 7);
     setStep(clamped);
     setNotice(null);
     if (typeof window !== "undefined") {
@@ -231,6 +245,35 @@ export default function GuidedBuilderPage() {
     }
     if (draft && canEdit) {
       await persistDraft(draft, clamped);
+    }
+  };
+
+  const reloadRecord = React.useCallback(async () => {
+    if (!activeWorkspace || !automationId) return;
+    const latest = await api.getAutomation(activeWorkspace.id, automationId);
+    setRecord(latest);
+    setHistoryRefresh((k) => k + 1);
+  }, [activeWorkspace, automationId]);
+
+  const handleTogglePause = async () => {
+    if (!activeWorkspace || !record) return;
+    setTogglingPause(true);
+    setError(null);
+    try {
+      const updated =
+        record.status === "paused"
+          ? await api.resumeAutomation(activeWorkspace.id, record.id)
+          : await api.pauseAutomation(activeWorkspace.id, record.id);
+      setRecord(updated);
+      setNotice(
+        updated.status === "paused"
+          ? "Automation paused safely."
+          : "Automation resumed and ready for Rule Mode runs."
+      );
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : "Could not update automation status.");
+    } finally {
+      setTogglingPause(false);
     }
   };
 
@@ -302,6 +345,9 @@ export default function GuidedBuilderPage() {
             <div className="flex flex-wrap items-center gap-2">
               <Badge variant={statusMeta.variant}>{statusMeta.label}</Badge>
               <Badge variant="neutral">rev {record.revision}</Badge>
+              {record.active_version_id ? (
+                <Badge variant="primary">Version Saved</Badge>
+              ) : null}
               {saveState === "saving" ? (
                 <span className="text-xs text-muted-foreground">Saving draft...</span>
               ) : saveState === "saved" && !dirty ? (
@@ -346,6 +392,26 @@ export default function GuidedBuilderPage() {
                 <Save className="h-4 w-4" aria-hidden="true" />
                 Save now
               </Button>
+              {record.active_version_id ? (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  loading={togglingPause}
+                  onClick={() => void handleTogglePause()}
+                >
+                  {record.status === "paused" ? (
+                    <>
+                      <Play className="h-4 w-4" aria-hidden="true" />
+                      Resume
+                    </>
+                  ) : (
+                    <>
+                      <Pause className="h-4 w-4" aria-hidden="true" />
+                      Pause
+                    </>
+                  )}
+                </Button>
+              ) : null}
             </div>
           ) : (
             <Badge variant="warning">View only (Viewer role)</Badge>
@@ -369,7 +435,7 @@ export default function GuidedBuilderPage() {
               steps={WIZARD_STEPS}
               currentStep={step}
               onStepClick={(next) => void goToStep(next)}
-              className="sm:grid-cols-3 xl:grid-cols-6"
+              className="sm:grid-cols-2 md:grid-cols-4 xl:grid-cols-7"
             />
             <p className="text-xs text-muted-foreground">{STEP_TIPS[step]}</p>
           </CardContent>
@@ -380,7 +446,7 @@ export default function GuidedBuilderPage() {
           {step === 1 ? (
             <>
               <CardHeader>
-                <Badge variant="accent" className="w-fit">Step 1 of 6</Badge>
+                <Badge variant="accent" className="w-fit">Step 1 of 7</Badge>
                 <CardTitle>What would you like your automation to do?</CardTitle>
                 <CardDescription>
                   Update the name or pick the primary goal for this assistant.
@@ -425,7 +491,7 @@ export default function GuidedBuilderPage() {
           {step === 2 ? (
             <>
               <CardHeader>
-                <Badge variant="accent" className="w-fit">Step 2 of 6</Badge>
+                <Badge variant="accent" className="w-fit">Step 2 of 7</Badge>
                 <CardTitle>Where should your automation work?</CardTitle>
                 <CardDescription>
                   Pick one or more channels. Connections are authorized in later phases—none are
@@ -471,7 +537,7 @@ export default function GuidedBuilderPage() {
             <>
               <CardHeader>
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <Badge variant="accent" className="w-fit">Step 3 of 6</Badge>
+                  <Badge variant="accent" className="w-fit">Step 3 of 7</Badge>
                   {canEdit ? (
                     <Button
                       variant="outline"
@@ -649,7 +715,7 @@ export default function GuidedBuilderPage() {
           {step === 4 ? (
             <>
               <CardHeader>
-                <Badge variant="accent" className="w-fit">Step 4 of 6</Badge>
+                <Badge variant="accent" className="w-fit">Step 4 of 7</Badge>
                 <CardTitle>What should your assistant be allowed to do?</CardTitle>
                 <CardDescription>
                   Choose only the actions you want enabled. These actions execute via the custom
@@ -689,7 +755,7 @@ export default function GuidedBuilderPage() {
           {step === 5 ? (
             <>
               <CardHeader>
-                <Badge variant="accent" className="w-fit">Step 5 of 6</Badge>
+                <Badge variant="accent" className="w-fit">Step 5 of 7</Badge>
                 <CardTitle>Choose your assistant&apos;s personality</CardTitle>
                 <CardDescription>
                   Pick how your assistant should sound when talking with customers.
@@ -798,7 +864,7 @@ export default function GuidedBuilderPage() {
             <>
               <CardHeader>
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <Badge variant="accent" className="w-fit">Step 6 of 6</Badge>
+                  <Badge variant="accent" className="w-fit">Step 6 of 7</Badge>
                   <Button
                     variant="outline"
                     size="sm"
@@ -828,8 +894,8 @@ export default function GuidedBuilderPage() {
                 </div>
                 <CardTitle>Review your automation in plain language</CardTitle>
                 <CardDescription>
-                  Check every step below and jump back to edit anything. Nothing goes live until
-                  testing (Phase 4) and channel authorization (Phases 5–8).
+                  Check every step below and jump back to edit anything. Next, test it safely in
+                  Step 7 before connecting real channels (Phases 5, 7–8).
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-5">
@@ -900,23 +966,26 @@ export default function GuidedBuilderPage() {
                     </ul>
                   </Alert>
                 ) : (
-                  <Alert variant="success" title="All Phase 2 details look complete">
-                    Your draft is ready to mark as <strong>Ready for Testing</strong>. Interactive
-                    simulation (Step 7) arrives in Phase 4, and account connection &amp; explicit
-                    publish confirmation (Step 8) arrive in Phases 5, 7–8.
+                  <Alert variant="success" title="Ready for Step 7 testing">
+                    All setup details look complete! Click <strong>Save &amp; Test</strong> below
+                    to send sample FAQs, orders, and complaints safely in Rule Mode.
                   </Alert>
                 )}
 
                 <div className="grid gap-3 sm:grid-cols-2">
-                  <div className="rounded-xl border border-dashed border-border p-4 space-y-1">
-                    <Badge variant="warning">Upcoming — Phase 4</Badge>
+                  <button
+                    type="button"
+                    onClick={() => void goToStep(7)}
+                    className="rounded-xl border border-primary/40 bg-primary/8 p-4 space-y-1 text-left transition-colors hover:border-primary cursor-pointer"
+                  >
+                    <Badge variant="success">Available now — Phase 4</Badge>
                     <p className="text-sm font-semibold text-foreground">
-                      Step 7: Test your automation
+                      Step 7: Test your automation →
                     </p>
                     <p className="text-xs text-muted-foreground">
                       Send sample FAQs, unknown questions, orders, and complaint prompts safely.
                     </p>
-                  </div>
+                  </button>
                   <div className="rounded-xl border border-dashed border-border p-4 space-y-1">
                     <Badge variant="warning">Upcoming — Phases 5, 7–8</Badge>
                     <p className="text-sm font-semibold text-foreground">
@@ -927,6 +996,28 @@ export default function GuidedBuilderPage() {
                     </p>
                   </div>
                 </div>
+              </CardContent>
+            </>
+          ) : null}
+
+          {step === 7 && activeWorkspace ? (
+            <>
+              <CardHeader>
+                <Badge variant="accent" className="w-fit">Step 7 of 7</Badge>
+                <CardTitle>Test your automation safely</CardTitle>
+                <CardDescription>
+                  Chat with your assistant in Rule Mode sandbox and inspect exactly why each reply
+                  happened before connecting real channels.
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <TestSimulator
+                  workspaceId={activeWorkspace.id}
+                  automation={record}
+                  canEdit={canEdit}
+                  onVersionSaved={() => void reloadRecord()}
+                  onRunRecorded={() => setHistoryRefresh((k) => k + 1)}
+                />
               </CardContent>
             </>
           ) : null}
@@ -947,22 +1038,40 @@ export default function GuidedBuilderPage() {
                   Save &amp; Continue
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </Button>
-              ) : canEdit ? (
-                <Button
-                  variant="accent"
-                  loading={saveState === "saving"}
-                  disabled={record.missing_items.length > 0 && !dirty}
-                  onClick={() => void persistDraft(draft, 6, { markReady: true })}
-                >
-                  <ShieldCheck className="h-4 w-4" aria-hidden="true" />
-                  {record.status === "ready_for_testing"
-                    ? "Update Ready Draft"
-                    : "Mark Ready for Testing"}
-                </Button>
-              ) : null}
+              ) : step === 6 ? (
+                <>
+                  {canEdit ? (
+                    <Button
+                      variant="outline"
+                      loading={saveState === "saving"}
+                      disabled={record.missing_items.length > 0 && !dirty}
+                      onClick={() => void persistDraft(draft, 6, { markReady: true })}
+                    >
+                      <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+                      {record.status === "ready_for_testing"
+                        ? "Update Ready Draft"
+                        : "Mark Ready"}
+                    </Button>
+                  ) : null}
+                  <Button onClick={() => void goToStep(7)}>
+                    Save &amp; Test
+                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  </Button>
+                </>
+              ) : (
+                <Badge variant="warning">Step 8 (Connect &amp; publish) arrives in Phases 5, 7–8</Badge>
+              )}
             </div>
           </CardFooter>
         </Card>
+
+        {activeWorkspace ? (
+          <VersionsAndRunsPanel
+            workspaceId={activeWorkspace.id}
+            automationId={record.id}
+            refreshKey={historyRefresh}
+          />
+        ) : null}
       </motion.div>
     </AppShell>
   );

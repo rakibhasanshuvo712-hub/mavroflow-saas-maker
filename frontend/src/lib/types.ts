@@ -159,6 +159,7 @@ export interface Automation {
   missing_items: string[];
   is_complete_for_testing: boolean;
   revision: number;
+  active_version_id?: string | null;
   is_demo: boolean;
   created_at: string;
   updated_at: string;
@@ -179,4 +180,125 @@ export interface DescribeAutomationResponse {
   missing_information: string[];
   draft_ready: boolean;
   workflow_draft: Record<string, unknown>;
+}
+
+export type RunStatus = "queued" | "running" | "completed" | "failed" | "escalated" | "timed_out";
+export type StepStatus = "ok" | "retry" | "failed" | "skipped";
+
+export interface ValidationIssue {
+  code: string;
+  severity: "error" | "warning";
+  message: string;
+  node_id: string | null;
+}
+
+export interface ValidationCheck {
+  key: string;
+  label: string;
+  status: "pass" | "warning" | "fail";
+  detail: string;
+}
+
+export interface WorkflowValidationResponse {
+  valid: boolean;
+  errors: ValidationIssue[];
+  warnings: ValidationIssue[];
+  checks: ValidationCheck[];
+  missing_items: string[];
+  can_save_version: boolean;
+  can_live_publish: boolean;
+  live_publish_note: string;
+}
+
+export interface AutomationVersion {
+  id: string;
+  workspace_id: string;
+  automation_id: string;
+  version_number: number;
+  workflow_json: Record<string, unknown>;
+  change_summary: string;
+  published_by_user_id: string | null;
+  is_live_published: boolean;
+  created_at: string;
+}
+
+export interface WorkflowStepLog {
+  id: string;
+  node_id: string;
+  node_type: string;
+  attempt: number;
+  status: StepStatus;
+  plain_explanation: string;
+  input_summary: Record<string, unknown>;
+  output_summary: Record<string, unknown>;
+  duration_ms: number;
+  created_at: string;
+}
+
+export interface WorkflowRunSummary {
+  id: string;
+  workspace_id: string;
+  automation_id: string;
+  version_id: string | null;
+  dedupe_key: string | null;
+  trigger_type: string;
+  status: RunStatus;
+  step_count: number;
+  is_simulation: boolean;
+  input_payload: Record<string, unknown>;
+  output_payload: Record<string, unknown>;
+  error_summary: string | null;
+  started_at: string;
+  finished_at: string | null;
+}
+
+export interface WorkflowRunDetail extends WorkflowRunSummary {
+  step_logs: WorkflowStepLog[];
+}
+
+export interface SimulateResponse {
+  run_id: string;
+  status: RunStatus;
+  reply: string;
+  matched_intent: string;
+  knowledge_hit: boolean;
+  what_happened: string;
+  why_it_happened: string;
+  what_happens_next: string;
+  missing_configuration: string[];
+  conversation_state: Record<string, unknown>;
+  step_logs: WorkflowStepLog[];
+  validation: WorkflowValidationResponse;
+  created_lead_id: string | null;
+  created_order_code: string | null;
+}
+
+export interface LeadRecord {
+  id: string;
+  workspace_id: string;
+  automation_id: string | null;
+  full_name: string;
+  email: string | null;
+  phone: string | null;
+  status: "new" | "contacted" | "qualified" | "archived";
+  custom_fields: Record<string, unknown>;
+  is_simulation: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface OrderRecord {
+  id: string;
+  workspace_id: string;
+  automation_id: string | null;
+  order_code: string;
+  customer_name: string;
+  customer_contact: string;
+  line_items: Array<{ item?: string; quantity?: number }>;
+  total_amount: string;
+  currency: string;
+  status: "pending" | "confirmed" | "cancelled" | "fulfilled";
+  is_simulation: boolean;
+  created_at: string;
+  updated_at: string;
 }

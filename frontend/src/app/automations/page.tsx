@@ -136,10 +136,10 @@ export default function AutomationsPage() {
           ) : null}
         </div>
 
-        <Alert variant="info" title="Phase 2: Drafts & Guided Builder">
-          Automations created here save real configuration drafts and plain-language summaries.
-          Interactive simulation runs in <strong>Phase 4</strong>, and publishing/channel connections
-          arrive in <strong>Phases 5–8</strong>.
+        <Alert variant="info" title="Phase 4 Active: Build, Validate &amp; Test">
+          Build drafts, run safety validation checks, chat in the <strong>Step 7 Rule Mode
+          sandbox</strong>, and save immutable version snapshots. Live channel connections
+          (Website Widget, Meta, WhatsApp, Email) arrive in <strong>Phases 5, 7–8</strong>.
         </Alert>
 
         {notice ? <Alert variant="success">{notice}</Alert> : null}
@@ -195,7 +195,7 @@ export default function AutomationsPage() {
                         <Badge variant="primary">{GOAL_LABEL_MAP[item.goal]}</Badge>
                       </div>
                       <span className="text-xs text-muted-foreground">
-                        Step {Math.min(item.draft_step, 6)} of 6 • rev {item.revision}
+                        Step {Math.min(item.draft_step, 7)} of 7 • rev {item.revision}
                       </span>
                     </div>
                     <CardTitle className="mt-1">{item.name}</CardTitle>
@@ -219,19 +219,27 @@ export default function AutomationsPage() {
                       </p>
                     ) : (
                       <p className="text-success font-medium">
-                        Ready for Phase 4 interactive testing
+                        Ready to test in Step 7 sandbox
                       </p>
                     )}
                     <p className="mt-1">Updated {formatRelativeDate(item.updated_at)}</p>
                   </CardContent>
 
                   <CardFooter className="justify-between">
-                    <Link href={`/automations/${item.id}/builder`}>
-                      <Button size="sm" variant="primary">
-                        <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
-                        {canEdit ? "Open builder" : "View draft"}
-                      </Button>
-                    </Link>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Link href={`/automations/${item.id}/builder`}>
+                        <Button size="sm" variant="primary">
+                          <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+                          {canEdit ? "Open builder" : "View draft"}
+                        </Button>
+                      </Link>
+                      <Link href={`/automations/${item.id}/builder?step=7`}>
+                        <Button size="sm" variant="outline">
+                          <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                          Test
+                        </Button>
+                      </Link>
+                    </div>
                     <div className="flex items-center gap-1.5">
                       {canEdit ? (
                         <Button

@@ -203,7 +203,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
         <div className="border-t border-border p-4 space-y-3">
           <div className="flex items-center justify-between gap-2">
-            <Badge variant="accent">Phase 2 Active</Badge>
+            <Badge variant="accent">Phase 4 Active</Badge>
             <ThemeToggle compact />
           </div>
           <div className="flex items-center justify-between gap-2 rounded-xl bg-surface-muted/70 px-3 py-2.5">

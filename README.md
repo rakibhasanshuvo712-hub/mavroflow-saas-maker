@@ -52,11 +52,13 @@ flowchart LR
 
 ---
 
-## Current Status: Phase 2 Complete (Live on Vercel + Neon PostgreSQL)
+## Current Status: Phase 4 Complete (Live on Vercel + Permanent Neon PostgreSQL)
 
 - **Phase 1 (Complete):** Multi-tenant FastAPI backend, Argon2id auth + rotating refresh sessions, business workspaces, RBAC, audit logs, PostgreSQL Alembic migrations with `FORCE ROW LEVEL SECURITY`, Next.js 15 + Tailwind v4 + Framer Motion UI, Light/Dark/System themes, Bangla & English fonts.
-- **Phase 2 (Complete):** 1-step optional workspace signup, beginner quick-start checklist, **1-click starter cards**, **12 ready-made templates**, **Mode B *Describe What You Want*** (honest English/Bangla rule & template matcher — zero paid AI APIs), **Mode A *Guided Builder*** (Steps 1–6 with auto-save, Undo/Redo, smooth scroll, *"Insert sample example"* helper, plain-language summary review, and `workflow.schema.json` drafts).
-- **Next Phases (Planned in [docs/ROADMAP.md](./docs/ROADMAP.md)):** Phase 3 (Custom Execution Engine + optional React Flow builder), Phase 4 (Interactive Test Simulator), Phase 5 (Website Chat Widget), Phase 6 (Local AI / Ollama + RAG / PDF-CSV-Excel uploads), Phases 7–8 (Meta, WhatsApp & Email), Phase 9 (Analytics, Team Invites & Admin), Phase 10 (Security & Production Hardening).
+- **Phase 2 (Complete):** 1-step optional workspace signup, beginner quick-start checklist, **1-click starter cards**, **12 ready-made templates**, **Mode B *Describe What You Want*** (honest English/Bangla rule & template matcher — zero paid AI APIs), **Mode A *Guided Builder*** (Steps 1–6 with auto-save, Undo/Redo, smooth scroll, *"Insert sample example"* helper, and plain-language summary review).
+- **Phase 3 (Complete):** Alembic `0003` (`automation_versions`, `workflow_runs`, `workflow_step_logs`, `leads`, `orders` + `FORCE RLS`), deterministic Python **Rule-Based Execution Engine** (sync serverless adapter with Redis/RQ seam, EN & বাংলা replies, retries, timeouts, `dedupe_key` idempotency, `max_steps` loop prevention, escalation fallback), immutable version snapshots, pause/resume controls, run history & captured leads/orders viewer.
+- **Phase 4 (Complete):** Static pre-publish validator matching `workflow.schema.json` + **Step 7 Interactive Test Simulator** (one-click FAQ, unknown question, order flow, invalid input, complaint & বাংলা samples; shows *What happened*, *Why*, *Next step*, *Missing setup*, and step-by-step trace).
+- **Next Phases (Planned in [docs/ROADMAP.md](./docs/ROADMAP.md)):** Optional Mode C React Flow visual editor, Phase 5 (Website Chat Widget), Phase 6 (Local AI / Ollama + RAG / PDF-CSV-Excel uploads), Phases 7–8 (Meta, WhatsApp & Email), Phase 9 (Analytics, Team Invites & Admin), Phase 10 (Security & Production Hardening).
 
 ---
 
@@ -131,15 +133,13 @@ cd backend && uv run python tests/qa_live_smoke.py
 4. Step 3-এ নিজের ব্যবসার তথ্য লিখুন—চাইলে **Insert sample example** বাটনে ক্লিক করে নমুনা দেখে নিতে পারেন।
 5. উপরের যেকোনো স্টেপ বাটনে ক্লিক করে সরাসরি সেই ধাপে যান, Step 6-এ সহজ ভাষায় পুরো প্ল্যান রিভিউ করে **Mark Ready for Testing** বাটনে ক্লিক করুন। সবকিছু নিজে থেকেই সেভ হয়!
 
-> **সততার নোট:** বর্তমানে **Phase 2** চলছে। এখানে আপনি বাস্তব অ্যাকাউন্ট, প্রাইভেট ওয়ার্কস্পেস, ১২টি টেমপ্লেট, Guided Builder এবং Describe Mode ব্যবহার করতে পারবেন। অটোমেশন চালু করা ও টেস্ট সিমুলেটর আসবে **Phase 3–4**-এ, ওয়েবসাইট চ্যাট উইজেট **Phase 5**-এ, লোকাল AI (Ollama + PDF/CSV/Excel) **Phase 6**-এ, এবং Facebook/Instagram/WhatsApp/Email ইন্টিগ্রেশন **Phase 7–8**-এ। কোনো পেইড AI API বাধ্যতামূলক নয়।
+> **সততার নোট:** বর্তমানে **Phase 4** লাইভ আছে। এখানে আপনি বাস্তব অ্যাকাউন্ট, প্রাইভেট ওয়ার্কস্পেস, ১২টি টেমপ্লেট, Guided Builder (Steps 1–7), Describe Mode, **Rule-Based Execution Engine**, ভার্সন হিস্ট্রি এবং **Step 7 Interactive Test Simulator** (ইংরেজি ও বাংলায় টেস্ট চ্যাট!) ব্যবহার করতে পারবেন। ওয়েবসাইট চ্যাট উইজেট **Phase 5**-এ, লোকাল AI (Ollama + PDF/CSV/Excel) **Phase 6**-এ, এবং Facebook/Instagram/WhatsApp/Email ইন্টিগ্রেশন **Phase 7–8**-এ আসবে। কোনো পেইড AI API বাধ্যতামূলক নয়।
 
 ### ২. লাইভ প্রোডাকশন কীভাবে চলছে (বিনামূল্যের সহজ আর্কিটেকচার)
 - **ওয়েবসাইট (Frontend):** Vercel (`https://mavroflow-frontend.vercel.app`)
 - **API সার্ভার (Backend):** Vercel FastAPI (`https://mavroflow-backend.vercel.app`)
-- **ডাটাবেস (Database):** Neon Lakebase PostgreSQL (`FORCE Row-Level Security` চালু)
+- **ডাটাবেস (Database):** স্থায়ী (Claimed) Neon Lakebase PostgreSQL (`FORCE Row-Level Security` চালু)
 - **সোর্স কোড:** GitHub (`https://github.com/rakibhasanshuvo712-hub/mavroflow-saas-maker`)
-
-> **গুরুত্বপূর্ণ:** আপনার অস্থায়ী Claimable Neon ডাটাবেসটি স্থায়ী রাখতে **`2026-12-25`-এর আগে** একটি ফ্রি Neon অ্যাকাউন্টে **Claim** করে নিন। Claim করলে `DATABASE_URL` বদলে যাবে—তখন নতুন `DATABASE_URL` Vercel-এর `mavroflow-backend` প্রজেক্টে আপডেট করে দিলেই হবে।
 
 ### ৩. নিজের কম্পিউটারে চালানোর সবচেয়ে সহজ নিয়ম
 - **Docker থাকলে:** `docker compose up --build` (এক কমান্ডেই PostgreSQL + Redis + Backend + Frontend চালু!)

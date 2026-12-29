@@ -14,7 +14,7 @@ All table designs follow modern PostgreSQL best practices:
 
 ## 2. Entity-Relationship Diagram
 
-Tables marked **`[P1]`** are implemented in **Phase 1**. All other tables are planned for Phases 2–9.
+Tables marked **`[P1]`**–**`[P4]`** are implemented (Alembic migrations `0001`–`0003`). Remaining tables are planned for Phases 5–9.
 
 ```mermaid
 erDiagram
