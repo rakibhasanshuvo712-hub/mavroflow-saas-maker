@@ -75,6 +75,22 @@ def test_faq_question_matches_saved_info_in_english_and_bangla() -> None:
     assert res_bn.knowledge_hit is True
     assert "1200" in res_bn.reply or "350" in res_bn.reply
 
+    # Terse beginner FAQ format ("Open 9-8") must also match "What are your opening hours?"
+    terse = runner.execute(
+        ExecutionContext(
+            workflow=_bakery_wf(),
+            business_info=BusinessInfoSchema(business_name="Quick Shop", faqs="Open 9-8"),
+            personality=PersonalitySchema(tone="friendly", language="en", response_length="short"),
+            message="What are your opening hours?",
+            channel="website",
+            trigger_type="trigger.website_chat_message",
+            is_simulation=True,
+        )
+    )
+    assert terse.status == "completed"
+    assert terse.knowledge_hit is True
+    assert "9-8" in terse.reply
+
 
 def test_unknown_question_escalates_instead_of_fabricating() -> None:
     runner = SyncRuleRunner()

@@ -270,6 +270,7 @@ def run_qa() -> None:
             sim_faq.status_code == 200
             and sim_faq.json()["knowledge_hit"] is True
             and "9-8" in sim_faq.json()["reply"],
+            sim_faq.text,
         )
         sim_unknown = c_a.post(
             f"/api/v1/workspaces/{ws_id_a}/automations/{auto_id}/simulate",

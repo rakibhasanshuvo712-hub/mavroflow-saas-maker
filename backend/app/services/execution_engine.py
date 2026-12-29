@@ -324,11 +324,14 @@ def search_business_knowledge(
         if not is_bn_query and len(raw_tokens) >= 3 and raw_ratio < 0.45 and syn_overlap < 2:
             continue
 
-        score = raw_ratio * 0.8 + (syn_overlap / max(1, len(synonym_tokens) or 1)) * 0.4
+        score = raw_ratio * 0.8 + min(1.0, syn_overlap / 1.5) * 0.45
         if section == "Pricing" and any(w in q_lower for w in _PRICING_WORDS):
             score += 0.35 if (raw_overlap >= 1 or is_bn_query) else 0.0
-        if section == "FAQs" and "a:" in t_lower and (raw_overlap >= 1 or syn_overlap >= 2):
-            score += 0.2
+        if section == "FAQs" and (
+            ("a:" in t_lower and (raw_overlap >= 1 or syn_overlap >= 2))
+            or (syn_overlap >= 1 and len(raw_tokens) <= 2)
+        ):
+            score += 0.25
         if section == "Contact Info" and any(
             k in q_lower for k in ("phone", "contact", "email", "address", "where", "ঠিকানা")
         ):
